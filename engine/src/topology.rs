@@ -580,15 +580,17 @@ fn build_concentric_rings(rings: u8, spokes: u8, has_hub: bool) -> BoardGraph {
         g.conn_zone_b[1] |= 1u64 << b1;
     }
 
-    // Home setups: symmetric opposite arcs on outer ring
-    for k in 0..(half_s.min(4)) {
+    // Home setups: symmetric opposite arcs across middle & outer rings
+    let mid_ring = if num_rings >= 3 { 1 } else { 0 };
+    for k in 0..(half_s.min(3)) {
         let s0 = k;
         let s1 = (k + half_s) % num_spokes;
-        g.home_nodes[0].push(node_of(outer, s0) as u8);
-        g.home_nodes[1].push(node_of(outer, s1) as u8);
+        let r_use = if k == 0 { mid_ring } else { outer };
+        g.home_nodes[0].push(node_of(r_use, s0) as u8);
+        g.home_nodes[1].push(node_of(r_use, s1) as u8);
     }
-    g.nexus_home[0] = node_of(outer, 0) as u8;
-    g.nexus_home[1] = node_of(outer, half_s) as u8;
+    g.nexus_home[0] = node_of(mid_ring, 0) as u8;
+    g.nexus_home[1] = node_of(mid_ring, half_s) as u8;
 
     g.finalize_derived();
     g

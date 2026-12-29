@@ -444,8 +444,8 @@ pub fn run_mcts(
     // Expand root immediately
     expand_node(&mut nodes, 0, root_state, &root_moves, genome, graph);
 
-    let c_uct: f64 = 1.28;
-    let rollout_limit: u32 = 22;
+    let c_uct: f64 = 1.15;
+    let rollout_limit: u32 = 14;
 
     for _sim in 0..simulations {
         let mut idx = 0usize;
@@ -464,12 +464,10 @@ pub fn run_mcts(
             for ci in fc..(fc + nc) {
                 let child = &nodes[ci];
                 let uct = if child.visits == 0 {
-                    // Progressive slight tactical bias for first visit ordering + small random tie-break
-                    100.0 + (child.prior_bonus as f64) * 2.0 + rng.next_f64() * 0.5
+                    100.0 + (child.prior_bonus as f64) * 4.0 + rng.next_f64() * 0.35
                 } else {
                     let q = child.wins / (child.visits as f64);
                     let u = c_uct * (ln_p / (child.visits as f64)).sqrt();
-                    // Tiny progressive prior decay helps deep search prune garbage fast without distorting UCT
                     let pb = (child.prior_bonus as f64) / (child.visits as f64 + 1.0);
                     q + u + pb
                 };
@@ -480,7 +478,7 @@ pub fn run_mcts(
             }
 
             let chosen_mv = nodes[best_c].mv;
-            sim_state.apply_move(chosen_mv, genome, graph, None);
+            sim_state.apply_move_rollout(chosen_mv, genome, graph);
             idx = best_c;
             if sim_state.is_terminal() {
                 break;
@@ -489,15 +487,21 @@ pub fn run_mcts(
 
         // 2. Expansion
         if !sim_state.is_terminal() && !nodes[idx].expanded {
-            let child_moves = sim_state.legal_moves(genome, graph);
+            let child_moves = sim_state.raw_legal_moves(genome, graph);
             if child_moves.len > 0 {
                 expand_node(&mut nodes, idx, &sim_state, &child_moves, genome, graph);
-                // Pick one newly expanded child to simulate
                 let fc = nodes[idx].first_child as usize;
                 let nc = nodes[idx].num_children as usize;
-                let pick = fc + rng.next_usize(nc);
-                sim_state.apply_move(nodes[pick].mv, genome, graph, None);
+                // On ply 1 (Pie Rule), prioritize testing Swap immediately so ply-0 search anticipates swaps!
+                let pick = if sim_state.ply == 1 && nodes[fc].mv.kind() == MoveKind::Swap {
+                    fc
+                } else {
+                    fc + rng.next_usize(nc)
+                };
+                sim_state.apply_move_rollout(nodes[pick].mv, genome, graph);
                 idx = pick;
+            } else {
+                sim_state.resolve_no_moves(genome);
             }
         }
 
@@ -598,24 +602,24 @@ fn expand_node(
     parent_idx: usize,
     state: &GameState,
     moves: &MoveList,
-    _genome: &GameGenome,
+    genome: &GameGenome,
     graph: &BoardGraph,
 ) {
     let first_child = nodes.len() as u32;
     let active_seat = state.active_seat();
+    let is_root = parent_idx == 0;
     for i in 0..moves.len {
         let m = moves.moves[i];
-        // Ultra-cheap static move prior bonus (no state cloning!)
         let to = m.to();
-        let prior = match m.kind() {
-            MoveKind::CaptureMove => 0.40,
-            MoveKind::Push => 0.32,
-            MoveKind::Leap => 0.25,
-            MoveKind::StackMove | MoveKind::StackPlace => 0.22,
-            MoveKind::Swap => 0.15,
+        let mut prior = match m.kind() {
+            MoveKind::Swap => 0.95,
+            MoveKind::CaptureMove => 0.42,
+            MoveKind::Push => 0.34,
+            MoveKind::Leap => 0.26,
+            MoveKind::StackMove | MoveKind::StackPlace => 0.24,
             MoveKind::Place | MoveKind::StepSlide => {
                 if to != NONE_NODE && graph.is_sanctuary(to) {
-                    0.30
+                    0.32
                 } else if to != NONE_NODE {
                     graph.centrality[to as usize] * 0.18
                 } else {
@@ -623,6 +627,12 @@ fn expand_node(
                 }
             }
         };
+        if is_root && m.kind() != MoveKind::Swap {
+            let mut ns = *state;
+            ns.apply_move_rollout(m, genome, graph);
+            let ev = evaluate_state(&ns, genome, graph, active_seat);
+            prior += (ev as f32) * 0.45;
+        }
         nodes.push(MctsNode {
             parent: parent_idx as u32,
             first_child: 0,
@@ -655,12 +665,13 @@ fn rollout(
             Outcome::Draw => return 0.5,
             Outcome::Ongoing => {}
         }
-        let moves = state.legal_moves(genome, graph);
+        let moves = state.raw_legal_moves(genome, graph);
         if moves.len == 0 {
+            state.resolve_no_moves(genome);
             break;
         }
-        // Lightweight epsilon-tactical selection: 35% sample 2 candidates preferring captures/pushes/sanctuaries
-        let chosen = if moves.len > 2 && rng.chance(0.35) {
+        // Lightweight epsilon-tactical selection: 45% sample 2 candidates preferring captures/pushes/sanctuaries
+        let chosen = if moves.len > 2 && rng.chance(0.45) {
             let a = moves.moves[rng.next_usize(moves.len)];
             let b = moves.moves[rng.next_usize(moves.len)];
             if a.kind() == MoveKind::Swap {
@@ -679,7 +690,7 @@ fn rollout(
             }
             m
         };
-        state.apply_move(chosen, genome, graph, None);
+        state.apply_move_rollout(chosen, genome, graph);
     }
 
     match state.outcome() {

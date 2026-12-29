@@ -545,16 +545,16 @@ impl GameGenome {
                 // Mutate win condition thresholds / secondary win
                 match &mut child.win_condition {
                     WinCondition::Encirclement { target_captures } => {
-                        *target_captures = (*target_captures as i32 + if rng.chance(0.5) { 1 } else { -1 }).clamp(3, 7) as u8;
+                        *target_captures = (*target_captures as i32 + if rng.chance(0.5) { 1 } else { -1 }).clamp(4, 9) as u8;
                     }
                     WinCondition::ResourceThreshold { target_score } => {
-                        *target_score = (*target_score as i32 + if rng.chance(0.5) { 3 } else { -3 }).clamp(12, 28) as u16;
+                        *target_score = (*target_score as i32 + if rng.chance(0.5) { 4 } else { -4 }).clamp(18, 38) as u16;
                     }
                     _ => {
                         child.secondary_capture_win = match rng.next_usize(3) {
                             0 => 0,
-                            1 => 5,
-                            _ => 6,
+                            1 => 6,
+                            _ => 7,
                         };
                     }
                 }

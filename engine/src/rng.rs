@@ -31,7 +31,7 @@ impl Rng {
         if bound <= 1 {
             return 0;
         }
-        (self.next_u64() as usize) % bound
+        (self.next_u64() % (bound as u64)) as usize
     }
 
     #[inline]

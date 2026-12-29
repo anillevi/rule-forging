@@ -281,11 +281,11 @@ pub fn evaluate_genome(
     }
     let graph = BoardGraph::build(genome.topology);
 
-    // Stage 1: Fast screening (Heuristic vs Random + Shallow vs Heuristic + Shallow pacing)
-    let n_hr = if high_sample { 100 } else { 50 };
-    let n_sh = if high_sample { 100 } else { 50 };
-    let n_ds = if high_sample { 120 } else { 60 };
-    let n_dd = if high_sample { 140 } else { 60 };
+    // Stage 1/2: Fast screening + Deep MCTS evaluation; Stage 3 (high_sample): 460-game confirmation
+    let n_hr = if high_sample { 100 } else { 40 };
+    let n_sh = if high_sample { 100 } else { 40 };
+    let n_ds = if high_sample { 120 } else { 44 };
+    let n_dd = if high_sample { 140 } else { 44 };
 
     let hr_games = run_matchup_parallel(
         genome, &graph, BotTier::Heuristic, None, BotTier::Random, None, n_hr, seed ^ 0x1111, true, false,
@@ -540,14 +540,14 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             setup: SetupMode::HomeRows,
             allow_placement: true,
             placement_rule: PlacementRule::NearOwnOrHome,
-            reserve_pieces: 8,
+            reserve_pieces: 10,
             move_type: MoveType::SlideRay { max_dist: 2 },
             stacking: StackRule::StackUpTo { max_height: 3 },
             displacement: DisplacementRule::PushChain { max_push: 2, pitfall_ko: true },
             capture: CaptureRule::SurroundThreshold { needed_neighbors: 3 },
             chain_reaction: ChainReaction::OverloadCascade { threshold: 3 },
             territory: TerritoryRule::SanctuaryControl { pts_per_turn: 1 },
-            win_condition: WinCondition::Encirclement { target_captures: 5 },
+            win_condition: WinCondition::Encirclement { target_captures: 6 },
             secondary_capture_win: 0,
             anti_repetition: true,
             pie_rule: true,
@@ -562,7 +562,7 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             setup: SetupMode::Empty,
             allow_placement: true,
             placement_rule: PlacementRule::AnyEmpty,
-            reserve_pieces: 11,
+            reserve_pieces: 12,
             move_type: MoveType::StepOne,
             stacking: StackRule::None,
             displacement: DisplacementRule::PushOne { pitfall_ko: true },
@@ -570,7 +570,7 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             chain_reaction: ChainReaction::CaptureShockwave,
             territory: TerritoryRule::None,
             win_condition: WinCondition::PathConnection,
-            secondary_capture_win: 5,
+            secondary_capture_win: 6,
             anti_repetition: true,
             pie_rule: true,
             max_plies: 96,
@@ -586,7 +586,7 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             setup: SetupMode::NexusAndVanguard,
             allow_placement: true,
             placement_rule: PlacementRule::AdjacentToFriendly,
-            reserve_pieces: 6,
+            reserve_pieces: 8,
             move_type: MoveType::SlideRay { max_dist: 2 },
             stacking: StackRule::PromoteAtFarZone,
             displacement: DisplacementRule::PushOne { pitfall_ko: true },
@@ -594,7 +594,7 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             chain_reaction: ChainReaction::CaptureShockwave,
             territory: TerritoryRule::SanctuaryControl { pts_per_turn: 1 },
             win_condition: WinCondition::NexusCapture,
-            secondary_capture_win: 5,
+            secondary_capture_win: 6,
             anti_repetition: true,
             pie_rule: true,
             max_plies: 96,
@@ -608,22 +608,22 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             setup: SetupMode::HomeRows,
             allow_placement: true,
             placement_rule: PlacementRule::NearOwnOrHome,
-            reserve_pieces: 8,
+            reserve_pieces: 9,
             move_type: MoveType::SlideRay { max_dist: 2 },
             stacking: StackRule::StackUpTo { max_height: 2 },
             displacement: DisplacementRule::PullOnStep,
             capture: CaptureRule::CustodialSandwich,
             chain_reaction: ChainReaction::ConversionRipple,
-            territory: TerritoryRule::SanctuaryControl { pts_per_turn: 2 },
-            win_condition: WinCondition::ResourceThreshold { target_score: 18 },
-            secondary_capture_win: 6,
+            territory: TerritoryRule::SanctuaryControl { pts_per_turn: 1 },
+            win_condition: WinCondition::ResourceThreshold { target_score: 24 },
+            secondary_capture_win: 7,
             anti_repetition: true,
             pie_rule: false,
             max_plies: 96,
         },
 
         // --- Family C: ConcentricRings Designs ---
-        // C1: Orbital Rings + Hub Thrust + Pitfall Push + Sanctuary Resource Race
+        // C1: Orbital Rings + Hub Thrust + Orbital Push + Sanctuary Resource Race
         GameGenome {
             id: "G0-08-RING-ORBIT".into(),
             generation: 0,
@@ -631,21 +631,21 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             topology: Topology::ConcentricRings { rings: 3, spokes: 6, has_hub: true },
             setup: SetupMode::HomeRows,
             allow_placement: true,
-            placement_rule: PlacementRule::NearOwnOrHome,
-            reserve_pieces: 7,
-            move_type: MoveType::SlideRay { max_dist: 3 },
-            stacking: StackRule::StackUpTo { max_height: 2 },
-            displacement: DisplacementRule::PushOne { pitfall_ko: true },
-            capture: CaptureRule::CustodialSandwich,
-            chain_reaction: ChainReaction::CaptureShockwave,
-            territory: TerritoryRule::SanctuaryControl { pts_per_turn: 2 },
-            win_condition: WinCondition::ResourceThreshold { target_score: 20 },
-            secondary_capture_win: 5,
+            placement_rule: PlacementRule::AdjacentToFriendly,
+            reserve_pieces: 8,
+            move_type: MoveType::SlideRay { max_dist: 2 },
+            stacking: StackRule::StackUpTo { max_height: 3 },
+            displacement: DisplacementRule::PushOne { pitfall_ko: false },
+            capture: CaptureRule::SurroundThreshold { needed_neighbors: 3 },
+            chain_reaction: ChainReaction::OverloadCascade { threshold: 3 },
+            territory: TerritoryRule::SanctuaryControl { pts_per_turn: 1 },
+            win_condition: WinCondition::ResourceThreshold { target_score: 26 },
+            secondary_capture_win: 6,
             anti_repetition: true,
             pie_rule: true,
             max_plies: 96,
         },
-        // C2: Concentric Rings + Nexus Hunt + Leap Capture + Conversion Ripple
+        // C2: Concentric Rings + Nexus Hunt + Orbital Thrust + Conversion Ripple
         GameGenome {
             id: "G0-09-RING-NEXUS".into(),
             generation: 0,
@@ -654,30 +654,30 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             setup: SetupMode::NexusAndVanguard,
             allow_placement: true,
             placement_rule: PlacementRule::AdjacentToFriendly,
-            reserve_pieces: 5,
-            move_type: MoveType::SlideOrLeap { max_dist: 2 },
-            stacking: StackRule::None,
-            displacement: DisplacementRule::PushOne { pitfall_ko: true },
-            capture: CaptureRule::LeapCapture,
+            reserve_pieces: 7,
+            move_type: MoveType::StepOne,
+            stacking: StackRule::StackUpTo { max_height: 2 },
+            displacement: DisplacementRule::PushOne { pitfall_ko: false },
+            capture: CaptureRule::CustodialSandwich,
             chain_reaction: ChainReaction::ConversionRipple,
-            territory: TerritoryRule::None,
+            territory: TerritoryRule::SanctuaryControl { pts_per_turn: 1 },
             win_condition: WinCondition::NexusCapture,
-            secondary_capture_win: 5,
+            secondary_capture_win: 6,
             anti_repetition: true,
             pie_rule: true,
             max_plies: 96,
         },
 
         // --- Family D: TriangularNetwork Designs ---
-        // D1: Geodesic Triangulation + Pull/Surround + Triad Pattern Formation
+        // D1: Geodesic Triangulation + Push/Surround + Triad Pattern Formation
         GameGenome {
             id: "G0-10-TRI-TRIAD".into(),
             generation: 0,
             parent_ids: vec![],
             topology: Topology::TriangularNetwork { layers: 2, cross_chords: true },
-            setup: SetupMode::InterleavedRing,
+            setup: SetupMode::HomeRows,
             allow_placement: true,
-            placement_rule: PlacementRule::AnyEmpty,
+            placement_rule: PlacementRule::AdjacentToFriendly,
             reserve_pieces: 9,
             move_type: MoveType::StepOne,
             stacking: StackRule::StackUpTo { max_height: 3 },
@@ -686,7 +686,7 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             chain_reaction: ChainReaction::OverloadCascade { threshold: 3 },
             territory: TerritoryRule::InfluenceRadiation,
             win_condition: WinCondition::PatternFormation { pattern: PatternKind::TriangleTriad },
-            secondary_capture_win: 5,
+            secondary_capture_win: 6,
             anti_repetition: true,
             pie_rule: true,
             max_plies: 96,
@@ -708,12 +708,12 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             chain_reaction: ChainReaction::ConversionRipple,
             territory: TerritoryRule::None,
             win_condition: WinCondition::MobilityExhaustion { misere_stalemate_wins: false },
-            secondary_capture_win: 5,
+            secondary_capture_win: 6,
             anti_repetition: true,
-            pie_rule: true,
+            pie_rule: false,
             max_plies: 96,
         },
-        // D3: Triangular Nexus Leap + Pitfall Push
+        // D3: Triangular Nexus Leap + Pitfall Push (Armored Nexus)
         GameGenome {
             id: "G0-12-TRI-NEXUS".into(),
             generation: 0,
@@ -722,7 +722,7 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             setup: SetupMode::NexusAndVanguard,
             allow_placement: true,
             placement_rule: PlacementRule::AdjacentToFriendly,
-            reserve_pieces: 6,
+            reserve_pieces: 7,
             move_type: MoveType::SlideOrLeap { max_dist: 2 },
             stacking: StackRule::None,
             displacement: DisplacementRule::PushOne { pitfall_ko: true },
@@ -730,7 +730,7 @@ pub fn initial_seed_population() -> Vec<GameGenome> {
             chain_reaction: ChainReaction::CaptureShockwave,
             territory: TerritoryRule::None,
             win_condition: WinCondition::NexusCapture,
-            secondary_capture_win: 5,
+            secondary_capture_win: 6,
             anti_repetition: true,
             pie_rule: true,
             max_plies: 96,

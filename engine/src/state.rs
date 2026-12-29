@@ -2,7 +2,7 @@ use crate::genome::*;
 use crate::topology::{BoardGraph, MAX_NODES, NONE_NODE};
 
 pub const MAX_MOVES: usize = 160;
-pub const MAX_HISTORY: usize = 112;
+pub const MAX_HISTORY: usize = 24;
 
 // Cell encoding:
 // 0 = empty
@@ -351,7 +351,7 @@ impl GameState {
 
     #[inline]
     fn seen_hash(&self, h: u64) -> bool {
-        let n = self.hist_len as usize;
+        let n = (self.hist_len as usize).min(MAX_HISTORY);
         for i in 0..n {
             if self.history[i] == h {
                 return true;
@@ -373,8 +373,9 @@ impl GameState {
         (count, total_h)
     }
 
-    /// Generate all legal moves (respecting anti-repetition superko).
-    pub fn legal_moves(&self, genome: &GameGenome, graph: &BoardGraph) -> MoveList {
+    /// Generate all raw pseudo-legal moves (before positional superko filtering).
+    /// Zero state cloning — used directly in fast MCTS rollouts.
+    pub fn raw_legal_moves(&self, genome: &GameGenome, graph: &BoardGraph) -> MoveList {
         let mut raw = MoveList::new();
         if self.is_terminal() {
             return raw;
@@ -546,26 +547,69 @@ impl GameState {
             }
         }
 
-        // 4. Filter anti-repetition (positional superko)
-        if !genome.anti_repetition || raw.len == 0 {
+        raw
+    }
+
+    /// Generate all legal moves (respecting anti-repetition positional superko).
+    pub fn legal_moves(&self, genome: &GameGenome, graph: &BoardGraph) -> MoveList {
+        let raw = self.raw_legal_moves(genome, graph);
+        if !genome.anti_repetition || raw.len == 0 || self.hist_len < 2 {
             return raw;
         }
+        let n = graph.num_nodes;
         let mut filtered = MoveList::new();
         for i in 0..raw.len {
             let m = raw.moves[i];
-            if m.kind() == MoveKind::Swap || m.kind() == MoveKind::Place || m.kind() == MoveKind::StackPlace {
-                // Placements and Swap strictly reduce reserve / advance ply so cannot repeat
-                filtered.push(m);
-            } else {
-                let mut probe = *self;
-                probe.apply_move_unchecked(m, genome, graph, None);
-                let h = probe.board_hash(n);
-                if !self.seen_hash(h) {
+            match m.kind() {
+                // Moves that strictly change reserve, piece count, or stack height cannot repeat a prior state
+                MoveKind::Swap
+                | MoveKind::Place
+                | MoveKind::StackPlace
+                | MoveKind::StackMove
+                | MoveKind::CaptureMove => {
                     filtered.push(m);
+                }
+                _ => {
+                    let mut probe = *self;
+                    probe.apply_move_unchecked(m, genome, graph, None);
+                    let h = probe.board_hash(n);
+                    if !self.seen_hash(h) {
+                        filtered.push(m);
+                    }
                 }
             }
         }
         filtered
+    }
+
+    /// Fast early-exit check for whether the active player has at least one legal move.
+    pub fn has_any_legal_move(&self, genome: &GameGenome, graph: &BoardGraph) -> bool {
+        let raw = self.raw_legal_moves(genome, graph);
+        if raw.len == 0 {
+            return false;
+        }
+        if !genome.anti_repetition || self.hist_len < 2 {
+            return true;
+        }
+        let n = graph.num_nodes;
+        for i in 0..raw.len {
+            let m = raw.moves[i];
+            match m.kind() {
+                MoveKind::Swap
+                | MoveKind::Place
+                | MoveKind::StackPlace
+                | MoveKind::StackMove
+                | MoveKind::CaptureMove => return true,
+                _ => {
+                    let mut probe = *self;
+                    probe.apply_move_unchecked(m, genome, graph, None);
+                    if !self.seen_hash(probe.board_hash(n)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
     }
 
     #[inline]
@@ -600,7 +644,6 @@ impl GameState {
         let ap = cell_power(attacker);
         let dp = cell_power(defender);
         if cell_is_nexus(defender) {
-            // Nexus requires superior power or flanking support to capture directly
             ap >= dp || self.count_adj_owner(def_node as usize, me, graph) >= 2
         } else {
             ap >= dp
@@ -626,7 +669,6 @@ impl GameState {
         if cell_empty(ec) || cell_owner(ec) == me {
             return false;
         }
-        // Check if attacker has enough power (including support behind attacker if PushChain)
         let mut effective_power = attacker_power;
         if matches!(genome.displacement, DisplacementRule::PushChain { .. }) && dir < 4 {
             let opp_d = graph.opp_dir[dir] as usize;
@@ -642,7 +684,6 @@ impl GameState {
             return false;
         }
 
-        // Trace push ray
         let mut cur = first_enemy;
         let mut cur_d = graph.dir_cont[from_node as usize][dir] as usize;
         let mut pushed_count = 1u8;
@@ -658,7 +699,6 @@ impl GameState {
             if cell_empty(nc) {
                 return true;
             }
-            // Blocked by another piece
             if pushed_count >= max_push {
                 return false;
             }
@@ -672,6 +712,31 @@ impl GameState {
         }
     }
 
+    #[inline]
+    pub fn resolve_no_moves(&mut self, genome: &GameGenome) {
+        let prev_color = 1 - self.current_color;
+        match genome.win_condition {
+            WinCondition::MobilityExhaustion { misere_stalemate_wins: true } => {
+                self.winner_color = self.current_color;
+            }
+            _ => {
+                self.winner_color = prev_color;
+            }
+        }
+    }
+
+    /// Ultra-fast rollout move application (skips history hashing and redundant next-turn mobility scan).
+    #[inline]
+    pub fn apply_move_rollout(&mut self, m: Move, genome: &GameGenome, graph: &BoardGraph) {
+        self.apply_move_unchecked(m, genome, graph, None);
+        if self.winner_color == 255 {
+            self.check_win_conditions(genome, graph);
+        }
+        if self.winner_color == 255 && self.ply >= genome.max_plies {
+            self.winner_color = 2;
+        }
+    }
+
     /// Apply a legal move and advance turn, updating captures, cascades, scores, history, and winner.
     pub fn apply_move(
         &mut self,
@@ -681,35 +746,20 @@ impl GameState {
         events: Option<&mut Vec<GameEvent>>,
     ) {
         self.apply_move_unchecked(m, genome, graph, events);
-        // Record history
+        // Record history in ring buffer
         let h = self.board_hash(graph.num_nodes);
-        if (self.hist_len as usize) < MAX_HISTORY {
-            self.history[self.hist_len as usize] = h;
+        self.history[(self.hist_len as usize) % MAX_HISTORY] = h;
+        if self.hist_len < 255 {
             self.hist_len += 1;
         }
-        // Check terminal conditions if not already decided
         if self.winner_color == 255 {
             self.check_win_conditions(genome, graph);
         }
-        // Check mobility exhaustion for next player (only if still ongoing)
         if self.winner_color == 255 {
             if self.ply >= genome.max_plies {
-                self.winner_color = 2; // Timeout Draw
-            } else {
-                let next_moves = self.legal_moves(genome, graph);
-                if next_moves.len == 0 {
-                    let prev_color = 1 - self.current_color;
-                    match genome.win_condition {
-                        WinCondition::MobilityExhaustion { misere_stalemate_wins: true } => {
-                            // Immobilized player wins!
-                            self.winner_color = self.current_color;
-                        }
-                        _ => {
-                            // Player with zero legal moves loses!
-                            self.winner_color = prev_color;
-                        }
-                    }
-                }
+                self.winner_color = 2;
+            } else if !self.has_any_legal_move(genome, graph) {
+                self.resolve_no_moves(genome);
             }
         }
     }
@@ -803,24 +853,34 @@ impl GameState {
                 if cur == NONE_NODE {
                     let ko_node = chain_nodes[chain_len - 1];
                     let ko_cell = chain_cells[chain_len - 1];
-                    self.captures[me as usize] += 1;
-                    self.scores[me as usize] += 2;
-                    if cell_is_nexus(ko_cell) {
-                        self.winner_color = me;
-                    }
-                    if let Some(ev) = events.as_deref_mut() {
-                        ev.push(GameEvent::Pushed { from: ko_node, to: NONE_NODE, pitfall: true });
-                    }
-                    caps.push(ko_node, "pitfall", &mut events);
-                    for k in (0..(chain_len - 1)).rev() {
-                        self.cells[chain_nodes[k + 1] as usize] = chain_cells[k];
-                        if let Some(ev) = events.as_deref_mut() {
-                            ev.push(GameEvent::Pushed {
-                                from: chain_nodes[k],
-                                to: chain_nodes[k + 1],
-                                pitfall: false,
-                            });
+                    if cell_is_nexus(ko_cell) && cell_height(ko_cell) >= 2 {
+                        // Armored Nexus resists being shoved off-board: shield cracks (h=2->1) and push rebounds!
+                        self.cells[ko_node as usize] = make_cell(cell_owner(ko_cell), 1, true, cell_is_crowned(ko_cell));
+                        self.scores[me as usize] += 2;
+                        caps.push(ko_node, "nexus_shield", &mut events);
+                    } else {
+                        self.captures[me as usize] += 1;
+                        self.scores[me as usize] += 2;
+                        if cell_is_nexus(ko_cell) {
+                            self.winner_color = me;
                         }
+                        if let Some(ev) = events.as_deref_mut() {
+                            ev.push(GameEvent::Pushed { from: ko_node, to: NONE_NODE, pitfall: true });
+                        }
+                        caps.push(ko_node, "pitfall", &mut events);
+                        for k in (0..(chain_len - 1)).rev() {
+                            self.cells[chain_nodes[k + 1] as usize] = chain_cells[k];
+                            if let Some(ev) = events.as_deref_mut() {
+                                ev.push(GameEvent::Pushed {
+                                    from: chain_nodes[k],
+                                    to: chain_nodes[k + 1],
+                                    pitfall: false,
+                                });
+                            }
+                        }
+                        let piece = self.cells[from as usize];
+                        self.cells[from as usize] = 0;
+                        self.cells[to as usize] = piece;
                     }
                 } else {
                     self.cells[cur as usize] = chain_cells[chain_len - 1];
@@ -841,10 +901,10 @@ impl GameState {
                             });
                         }
                     }
+                    let piece = self.cells[from as usize];
+                    self.cells[from as usize] = 0;
+                    self.cells[to as usize] = piece;
                 }
-                let piece = self.cells[from as usize];
-                self.cells[from as usize] = 0;
-                self.cells[to as usize] = piece;
             }
             MoveKind::Leap => {
                 let piece = self.cells[from as usize];
@@ -862,15 +922,21 @@ impl GameState {
             MoveKind::CaptureMove => {
                 let piece = self.cells[from as usize];
                 let victim = self.cells[to as usize];
-                self.cells[from as usize] = 0;
-                self.cells[to as usize] = piece;
-                if !cell_empty(victim) && cell_owner(victim) == opp {
-                    self.captures[me as usize] += 1;
+                if !cell_empty(victim) && cell_owner(victim) == opp && cell_is_nexus(victim) && cell_height(victim) >= 2 {
+                    self.cells[to as usize] = make_cell(cell_owner(victim), 1, true, cell_is_crowned(victim));
                     self.scores[me as usize] += 2;
-                    if cell_is_nexus(victim) {
-                        self.winner_color = me;
+                    caps.push(to, "nexus_shield", &mut events);
+                } else {
+                    self.cells[from as usize] = 0;
+                    self.cells[to as usize] = piece;
+                    if !cell_empty(victim) && cell_owner(victim) == opp {
+                        self.captures[me as usize] += 1;
+                        self.scores[me as usize] += 2;
+                        if cell_is_nexus(victim) {
+                            self.winner_color = me;
+                        }
+                        caps.push(to, "replace", &mut events);
                     }
-                    caps.push(to, "replace", &mut events);
                 }
             }
             MoveKind::Swap => unreachable!(),
@@ -969,13 +1035,18 @@ impl GameState {
                             let cd = graph.dir_cont[check_node as usize][d] as usize;
                             let beyond = graph.dir_step[nb as usize][cd];
                             if beyond == NONE_NODE {
-                                self.cells[nb as usize] = 0;
-                                self.captures[me as usize] += 1;
-                                self.scores[me as usize] += 2;
-                                if cell_is_nexus(nc) {
-                                    self.winner_color = me;
+                                if cell_is_nexus(nc) && cell_height(nc) >= 2 {
+                                    self.cells[nb as usize] = make_cell(opp, 1, true, cell_is_crowned(nc));
+                                    caps.push(nb, "nexus_shield", &mut events);
+                                } else {
+                                    self.cells[nb as usize] = 0;
+                                    self.captures[me as usize] += 1;
+                                    self.scores[me as usize] += 2;
+                                    if cell_is_nexus(nc) {
+                                        self.winner_color = me;
+                                    }
+                                    caps.push(nb, "overload_ko", &mut events);
                                 }
-                                caps.push(nb, "overload_ko", &mut events);
                             } else if cell_empty(self.cells[beyond as usize]) {
                                 self.cells[beyond as usize] = nc;
                                 self.cells[nb as usize] = 0;
@@ -1011,14 +1082,20 @@ impl GameState {
                             let cd = graph.dir_cont[origin as usize][d] as usize;
                             let beyond = graph.dir_step[nb as usize][cd];
                             if beyond == NONE_NODE {
-                                self.cells[nb as usize] = 0;
-                                self.captures[me as usize] += 1;
-                                self.scores[me as usize] += 2;
-                                if cell_is_nexus(nc) {
-                                    self.winner_color = me;
+                                if cell_is_nexus(nc) && cell_height(nc) >= 2 {
+                                    self.cells[nb as usize] = make_cell(opp, 1, true, cell_is_crowned(nc));
+                                    shocked = true;
+                                    caps.push(nb, "nexus_shield", &mut events);
+                                } else {
+                                    self.cells[nb as usize] = 0;
+                                    self.captures[me as usize] += 1;
+                                    self.scores[me as usize] += 2;
+                                    if cell_is_nexus(nc) {
+                                        self.winner_color = me;
+                                    }
+                                    shocked = true;
+                                    caps.push(nb, "shockwave_ko", &mut events);
                                 }
-                                shocked = true;
-                                caps.push(nb, "shockwave_ko", &mut events);
                             } else if cell_empty(self.cells[beyond as usize]) {
                                 self.cells[beyond as usize] = nc;
                                 self.cells[nb as usize] = 0;
@@ -1061,54 +1138,56 @@ impl GameState {
             }
         }
 
-        // Territory / Influence Scoring at end of turn
-        match genome.territory {
-            TerritoryRule::None => {}
-            TerritoryRule::SanctuaryControl { pts_per_turn } => {
-                let mut gained = 0u16;
-                for &s in &graph.sanctuaries {
-                    let sc = self.cells[s as usize];
-                    if !cell_empty(sc) && cell_owner(sc) == me {
-                        gained += pts_per_turn as u16;
-                    } else if cell_empty(sc) {
-                        let a_me = self.count_adj_owner(s as usize, me, graph);
-                        let a_op = self.count_adj_owner(s as usize, opp, graph);
-                        if a_me >= 2 && a_me > a_op {
-                            gained += 1;
-                        }
-                    }
-                }
-                if gained > 0 {
-                    self.scores[me as usize] += gained;
-                    if let Some(ev) = events.as_deref_mut() {
-                        ev.push(GameEvent::Scored { color: me, delta: gained });
-                    }
-                }
-            }
-            TerritoryRule::InfluenceRadiation => {
-                let mut gained = 0u16;
-                for u in 0..graph.num_nodes {
-                    if cell_empty(self.cells[u]) {
-                        let a_me = self.count_adj_owner(u, me, graph);
-                        let a_op = self.count_adj_owner(u, opp, graph);
-                        if a_me >= 2 && a_me > a_op {
-                            gained += 1;
-                            if gained >= 3 {
-                                break;
+        // Territory / Influence Scoring at end of turn (skip ply 0 opening setup before P2 acts/swaps)
+        if self.ply > 0 {
+            match genome.territory {
+                TerritoryRule::None => {}
+                TerritoryRule::SanctuaryControl { pts_per_turn } => {
+                    let mut gained = 0u16;
+                    for &s in &graph.sanctuaries {
+                        let sc = self.cells[s as usize];
+                        if !cell_empty(sc) && cell_owner(sc) == me {
+                            gained += pts_per_turn as u16;
+                        } else if cell_empty(sc) {
+                            let a_me = self.count_adj_owner(s as usize, me, graph);
+                            let a_op = self.count_adj_owner(s as usize, opp, graph);
+                            if a_me >= 2 && a_me > a_op {
+                                gained += 1;
                             }
                         }
                     }
+                    if gained > 0 {
+                        self.scores[me as usize] += gained;
+                        if let Some(ev) = events.as_deref_mut() {
+                            ev.push(GameEvent::Scored { color: me, delta: gained });
+                        }
+                    }
                 }
-                if gained > 0 {
-                    self.scores[me as usize] += gained;
-                    if let Some(ev) = events.as_deref_mut() {
-                        ev.push(GameEvent::Scored { color: me, delta: gained });
+                TerritoryRule::InfluenceRadiation => {
+                    let mut gained = 0u16;
+                    for u in 0..graph.num_nodes {
+                        if cell_empty(self.cells[u]) {
+                            let a_me = self.count_adj_owner(u, me, graph);
+                            let a_op = self.count_adj_owner(u, opp, graph);
+                            if a_me >= 2 && a_me > a_op {
+                                gained += 1;
+                                if gained >= 3 {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if gained > 0 {
+                        self.scores[me as usize] += gained;
+                        if let Some(ev) = events.as_deref_mut() {
+                            ev.push(GameEvent::Scored { color: me, delta: gained });
+                        }
                     }
                 }
             }
         }
 
-        // Sanctum hold check for NexusCapture (holding center node with Nexus for 2 consecutive turns wins!)
+        // Sanctum hold check for NexusCapture (holding center node with Nexus for 3 consecutive turns wins!)
         if genome.win_condition == WinCondition::NexusCapture {
             let mut my_nexus_in_center = false;
             for &cn in &graph.center_nodes {
@@ -1142,11 +1221,18 @@ impl GameState {
         }
         let h = cell_height(c);
         if cell_is_nexus(c) {
-            self.cells[node as usize] = 0;
-            self.captures[attacker as usize] += 1;
-            self.scores[attacker as usize] += 3;
-            self.winner_color = attacker;
-            caps.push(node, reason, events);
+            if h >= 2 {
+                // Armored Nexus sheds its shield (height 2 -> 1) instead of instant turn-6 snipe!
+                self.cells[node as usize] = make_cell(cell_owner(c), h - 1, true, cell_is_crowned(c));
+                self.scores[attacker as usize] += 2;
+                caps.push(node, "nexus_shield", events);
+            } else {
+                self.cells[node as usize] = 0;
+                self.captures[attacker as usize] += 1;
+                self.scores[attacker as usize] += 3;
+                self.winner_color = attacker;
+                caps.push(node, reason, events);
+            }
         } else if h >= 2 {
             self.cells[node as usize] = make_cell(cell_owner(c), h - 1, false, cell_is_crowned(c));
             self.scores[attacker as usize] += 1;
@@ -1175,7 +1261,7 @@ impl GameState {
                 }
                 WinCondition::PatternFormation { pattern } => self.has_pattern(p, pattern, graph),
                 WinCondition::NexusCapture => {
-                    !self.has_nexus(1 - p, graph.num_nodes) || self.sanctum_hold[p as usize] >= 2
+                    !self.has_nexus(1 - p, graph.num_nodes) || self.sanctum_hold[p as usize] >= 3
                 }
                 WinCondition::ResourceThreshold { target_score } => {
                     self.scores[p as usize] >= target_score
@@ -1259,7 +1345,7 @@ impl GameState {
                         && cell_owner(cc) == color
                     {
                         tri_count += 1;
-                        if tri_count >= 2 {
+                        if tri_count >= 3 {
                             return true;
                         }
                     }
