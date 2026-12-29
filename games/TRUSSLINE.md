@@ -1,17 +1,17 @@
 # TRUSSLINE — Official Rulebook
 
 > **Genome ID:** `G2-03-TRI` (Generation 2 · Parent: `G1-02-TRI` ← `G0-11-TRI-ZUGZWANG`)  
-> **Board Topology:** Geodesic Triangular Planar Truss (`TriangularNetwork`, 3 layers, 27 vertices)  
+> **Board Topology:** Geodesic Triangular Planar Truss (`TriangularNetwork`, 3 layers, 31 vertices)  
 > **Victory Family:** Mobility Exhaustion (Zugzwang) + 6-Capture Threshold  
 > **Balance Proof (Stage-3, 460 games):** `95.0%` Heur>Rand · `84.0%` Shallow>Heur · **`97.1%` Deep>Shallow** · **`49.3%` P1 Symmetry** (no Pie Rule needed!) · `2.9%` Draws · `41.9` Mean Plies · **`70.6%` Comeback Rate** (`6.99` lead changes/game)
 
 ---
 
 ## 1. Overview
-**Trussline** is a razor-sharp tactical duel fought across a 27-vertex geodesic triangular web. Every step along a truss line exerts a **magnetic pull** on any enemy stone left directly behind you, dragging foes into **custodial pincer traps** that trigger **conversion ripples** turning adjacent guards to your side. Pieces reaching the opponent's far rim promote into long-striding **Crowned** champions.
+**Trussline** is a razor-sharp tactical duel fought across a 31-vertex geodesic triangular web. Every step along a truss line exerts a **magnetic pull** on any enemy stone left directly behind you, dragging foes into **custodial pincer traps** that trigger **conversion ripples** turning adjacent guards to your side. Pieces reaching the opponent's far rim promote into long-striding **Crowned** champions.
 
 ## 2. Board & Starting Setup
-- **Board:** 27 interconnected vertices forming equilateral triangular facets along 6 axial truss lines.
+- **Board:** 31 interconnected vertices forming equilateral triangular facets along 6 axial truss lines.
 - **Starting Forces:** Each player begins with **4 pieces** arranged symmetrically on their opposite home corners (`HomeRows`) and **10 pieces** in reserve.
 - **Turn Order:** Amber (P1) moves first, then players alternate. No Pie Rule is required — MCTS self-play proved natural `49.3% / 50.7%` symmetry.
 
