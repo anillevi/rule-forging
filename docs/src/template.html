@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rule Forging — Autonomous Strategy Game Inventor &amp; MCTS Observatory</title>
-  <meta name="description" content="Play three original abstract strategy games invented via 9-generation Rust MCTS evolution and explore real-time Grandmaster X-Ray heatmaps and balance proofs.">
+  <meta name="description" content="Play three original abstract strategy games invented via 9-generation Rust MCTS evolution with live tactical hover previews, Coach Hints, and Grandmaster X-Ray.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,2 21,7 21,17 12,22 3,17 3,7' fill='%23191b20' stroke='%23e8a838' stroke-width='2'/%3E%3Cpolygon points='12,7 17,15 7,15' fill='%232ab7a9'/%3E%3C/svg%3E">
   <style>/*__INLINE_CSS__*/</style>
 </head>
@@ -20,7 +20,7 @@
         </div>
         <div>
           <h1>Rule Forging</h1>
-          <div class="brand-sub">Autonomous Strategy Inventor &amp; Rust MCTS Prover</div>
+          <div class="brand-sub">3 Original Evolved Strategy Games · Rust WebAssembly MCTS</div>
         </div>
       </div>
 
@@ -34,7 +34,7 @@
           <span class="engine-dot" id="engine-dot"></span>
           <span id="engine-status-text">Wasm Ready</span>
         </span>
-        <button type="button" class="icon-btn" id="btn-open-rules" aria-label="Open full rulebook">Rulebook</button>
+        <button type="button" class="icon-btn" id="btn-open-rules" aria-label="Open full rulebook">Full Rules</button>
         <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle light and dark theme">Light</button>
       </div>
     </div>
@@ -49,11 +49,10 @@
             <span class="game-card-title">1. Trussline</span>
             <span class="game-card-score">Score 156.3</span>
           </div>
-          <div class="game-card-meta">Geodesic Triangular Truss · Magnetic Pull &amp; Zugzwang</div>
+          <div class="game-card-meta">Triangular Truss · Drag foes into pincer traps</div>
           <div class="game-card-tags">
-            <span class="tag-chip">D&gt;S 97.1%</span>
-            <span class="tag-chip">P1 49.3%</span>
-            <span class="tag-chip">CB 70.6%</span>
+            <span class="tag-chip">Goal: 6 Caps / Trap</span>
+            <span class="tag-chip">Pull + Ripple</span>
           </div>
         </button>
 
@@ -62,11 +61,10 @@
             <span class="game-card-title">2. Chasmwell</span>
             <span class="game-card-score">Score 153.2</span>
           </div>
-          <div class="game-card-meta">6×6 Arena Chasm · Pitfall Push &amp; Overload Cascades</div>
+          <div class="game-card-meta">6×6 Arena Chasm · Shove foes into the central void</div>
           <div class="game-card-tags">
-            <span class="tag-chip">D&gt;S 89.6%</span>
-            <span class="tag-chip">P1 51.1%</span>
-            <span class="tag-chip">Pie Rule</span>
+            <span class="tag-chip">Goal: 5 Captures</span>
+            <span class="tag-chip">Pitfall + Blast</span>
           </div>
         </button>
 
@@ -75,79 +73,76 @@
             <span class="game-card-title">3. Hexcrater</span>
             <span class="game-card-score">Score 138.9</span>
           </div>
-          <div class="game-card-meta">Hexagonal Caldera · Sanctuary Influence &amp; Surrounds</div>
+          <div class="game-card-meta">Hex Caldera · Control 4 golden rim Sanctuaries</div>
           <div class="game-card-tags">
+            <span class="tag-chip">Goal: 30 Influence</span>
             <span class="tag-chip">0.0% Draws</span>
-            <span class="tag-chip">P1 52.9%</span>
-            <span class="tag-chip">S&gt;H 94.0%</span>
           </div>
         </button>
       </div>
 
       <div class="arena-layout">
-        <!-- LEFT PANEL: MATCH SETUP + LEARN IN 30 SECONDS -->
-        <aside class="panel" aria-label="Match Controls and Quick Rules">
-          <h2 class="panel-title">
-            <span>Match Setup</span>
-            <span class="mono" id="genome-id-badge">G2-03-TRI</span>
-          </h2>
-
-          <div class="control-group">
-            <span class="control-label">Play Mode</span>
-            <div class="seg-row" role="group" aria-label="Play Mode">
-              <button type="button" class="seg-btn" id="mode-hvai" data-mode="hvai" aria-pressed="true">vs AI</button>
-              <button type="button" class="seg-btn" id="mode-hvh" data-mode="hvh" aria-pressed="false">2-Player</button>
-              <button type="button" class="seg-btn" id="mode-aivai" data-mode="aivai" aria-pressed="false">Spectate</button>
-            </div>
-          </div>
-
-          <div class="control-group" id="human-side-group">
-            <span class="control-label">Your Side</span>
-            <div class="seg-row two" role="group" aria-label="Choose Side">
-              <button type="button" class="seg-btn" id="side-p1" data-side="0" aria-pressed="true">Amber (P1)</button>
-              <button type="button" class="seg-btn" id="side-p2" data-side="1" aria-pressed="false">Teal (P2)</button>
-            </div>
-          </div>
-
-          <div class="control-group" id="ai-p1-group" hidden>
-            <label class="control-label" for="select-ai-p1">Amber (P1) Bot Tier</label>
-            <select class="select-input" id="select-ai-p1">
-              <option value="0">Tier 1 · Random</option>
-              <option value="1">Tier 2 · 1-Ply Heuristic</option>
-              <option value="2">Tier 3 · Shallow MCTS (150 sims)</option>
-              <option value="3" selected>Tier 4 · Deep MCTS (1,500 sims)</option>
-            </select>
-          </div>
-
-          <div class="control-group" id="ai-p2-group">
-            <label class="control-label" for="select-ai-p2" id="label-ai-p2">Opponent Bot Tier</label>
-            <select class="select-input" id="select-ai-p2">
-              <option value="0">Tier 1 · Random</option>
-              <option value="1">Tier 2 · 1-Ply Heuristic</option>
-              <option value="2" selected>Tier 3 · Shallow MCTS (150 sims)</option>
-              <option value="3">Tier 4 · Deep MCTS (1,500 sims)</option>
-            </select>
-          </div>
-
-          <div class="control-group">
-            <div class="btn-row">
-              <button type="button" class="icon-btn primary" id="btn-new-game">New Match</button>
-              <button type="button" class="icon-btn" id="btn-spectate-toggle" hidden>Start AI</button>
-              <button type="button" class="icon-btn" id="btn-stack-selected" hidden>Stack +1</button>
-            </div>
-          </div>
-
-          <!-- Learn in 30 Seconds Visual Cards -->
-          <div class="learn-cards" aria-label="Learn in 30 Seconds">
-            <h2 class="panel-title" style="margin-bottom:0.2rem">
-              <span>Learn in 30 Seconds</span>
-              <span class="mono" style="font-size:0.7rem;color:var(--accent)">3 Steps</span>
+        <!-- LEFT PANEL: LEARN IN 30 SECONDS + COMPACT SETUP -->
+        <aside class="panel" aria-label="How to Play and Match Setup">
+          <div class="learn-cards" style="margin-top:0;padding-top:0;border-top:none" aria-label="Learn in 30 Seconds">
+            <h2 class="panel-title" style="margin-bottom:0.35rem">
+              <span>How to Play</span>
+              <span class="mono" style="font-size:0.7rem;color:var(--accent)" id="genome-id-badge">G2-03-TRI</span>
             </h2>
+            <div class="goal-callout" id="goal-callout"></div>
             <div id="quick-rules-container"></div>
+          </div>
+
+          <div class="setup-divider">
+            <h2 class="panel-title" style="margin-bottom:0.55rem">Match Setup</h2>
+
+            <div class="control-group">
+              <span class="control-label">Play Mode</span>
+              <div class="seg-row" role="group" aria-label="Play Mode">
+                <button type="button" class="seg-btn" id="mode-hvai" data-mode="hvai" aria-pressed="true">vs AI</button>
+                <button type="button" class="seg-btn" id="mode-hvh" data-mode="hvh" aria-pressed="false">2-Player</button>
+                <button type="button" class="seg-btn" id="mode-aivai" data-mode="aivai" aria-pressed="false">Spectate</button>
+              </div>
+            </div>
+
+            <div class="control-group" id="human-side-group">
+              <span class="control-label">Your Side</span>
+              <div class="seg-row two" role="group" aria-label="Choose Side">
+                <button type="button" class="seg-btn" id="side-p1" data-side="0" aria-pressed="true">Amber (P1)</button>
+                <button type="button" class="seg-btn" id="side-p2" data-side="1" aria-pressed="false">Teal (P2)</button>
+              </div>
+            </div>
+
+            <div class="control-group" id="ai-p1-group" hidden>
+              <label class="control-label" for="select-ai-p1">Amber (P1) Bot</label>
+              <select class="select-input" id="select-ai-p1">
+                <option value="0">Casual · Random</option>
+                <option value="1">Club · 1-Ply Heuristic</option>
+                <option value="2">Master · Shallow MCTS (150)</option>
+                <option value="3" selected>Grandmaster · Deep MCTS (1,500)</option>
+              </select>
+            </div>
+
+            <div class="control-group" id="ai-p2-group">
+              <label class="control-label" for="select-ai-p2" id="label-ai-p2">Opponent Difficulty</label>
+              <select class="select-input" id="select-ai-p2">
+                <option value="0">Casual · Random</option>
+                <option value="1" selected>Club · 1-Ply Heuristic</option>
+                <option value="2">Master · Shallow MCTS (150)</option>
+                <option value="3">Grandmaster · Deep MCTS (1,500)</option>
+              </select>
+            </div>
+
+            <div class="control-group" style="margin-bottom:0">
+              <div class="btn-row">
+                <button type="button" class="icon-btn primary" id="btn-new-game">New Match</button>
+                <button type="button" class="icon-btn" id="btn-spectate-toggle" hidden>Start AI</button>
+              </div>
+            </div>
           </div>
         </aside>
 
-        <!-- CENTER STAGE: INTERACTIVE SVG BOARD -->
+        <!-- CENTER STAGE: CLEAN INTERACTIVE SVG BOARD + ACTION TOOLBAR -->
         <section class="panel stage-panel" aria-label="Game Board">
           <div class="status-strip">
             <div class="turn-indicator" id="turn-status" aria-live="polite">
@@ -157,8 +152,28 @@
             <div class="score-pills" id="score-pills"></div>
           </div>
 
+          <!-- Instant Player Helpers Directly Above Board -->
+          <div class="board-toolbar" role="toolbar" aria-label="Turn actions">
+            <button type="button" class="icon-btn" id="btn-undo" title="Undo your last turn">↩ Undo</button>
+            <button type="button" class="icon-btn" id="btn-hint" title="Ask the Rust MCTS coach for a move recommendation">💡 Coach Hint</button>
+            <button type="button" class="icon-btn primary" id="btn-stack-selected" hidden>▲ Stack +1 Here</button>
+            <button type="button" class="icon-btn" id="btn-deselect" hidden>✕ Cancel Select</button>
+            <span class="toolbar-spacer"></span>
+            <button type="button" class="icon-btn" id="btn-xray-toggle" aria-pressed="false" title="Toggle Grandmaster MCTS visit heatmap and win-probability bar">X-Ray: OFF</button>
+          </div>
+
+          <!-- Coach Hint Banner (shown when user asks for a Hint) -->
+          <div class="coach-banner" id="coach-banner" hidden aria-live="polite">
+            <span id="coach-text"></span>
+            <div class="coach-actions">
+              <button type="button" class="icon-btn primary" id="btn-play-hint">Play Move</button>
+              <button type="button" class="icon-btn" id="btn-dismiss-hint" aria-label="Dismiss hint">✕</button>
+            </div>
+          </div>
+
+          <!-- Pie Rule Banner -->
           <div class="pie-banner" id="pie-banner" hidden>
-            <span><strong>Pie Rule Active (Ply 1):</strong> P2 may swap sides to claim P1's opening move.</span>
+            <span><strong>Pie Rule (Ply 1):</strong> Like Amber's opening? Swap sides to claim it!</span>
             <button type="button" class="icon-btn primary" id="btn-pie-swap">Swap Sides</button>
           </div>
 
@@ -166,47 +181,67 @@
             <svg id="board-svg" viewBox="-120 -120 240 240" role="img" aria-label="Interactive strategy game board"></svg>
           </div>
 
-          <div class="event-banner" aria-live="polite">
-            <span id="hint-text">Click a highlighted socket to deploy, or click a friendly piece to slide/push.</span>
-            <div class="event-badges" id="event-badges"></div>
+          <!-- Live Hover Tactical Preview & Plain-English Narrator -->
+          <div class="narrator-box" id="narrator-box" aria-live="polite">
+            <span class="narrator-badge" id="narrator-badge">YOUR TURN</span>
+            <span class="narrator-text" id="narrator-text">Hover any <strong>+</strong> socket to deploy a new piece, or click one of your glowing Amber pieces to move.</span>
           </div>
+
+          <!-- Compact Visual Symbol Legend -->
+          <div class="board-legend" id="board-legend" aria-label="Board symbol legend"></div>
         </section>
 
-        <!-- RIGHT PANEL: GRANDMASTER X-RAY & MOVE HISTORY SCRUBBER -->
-        <aside class="panel" aria-label="Grandmaster X-Ray Observatory">
-          <div class="xray-header">
-            <h2 class="panel-title" style="margin:0">Grandmaster X-Ray</h2>
-            <button type="button" class="icon-btn active-toggle" id="btn-xray-toggle" aria-pressed="true">X-Ray: ON</button>
+        <!-- RIGHT PANEL: PLAY-BY-PLAY LOG + GRANDMASTER X-RAY + HISTORY SCRUBBER -->
+        <aside class="panel" aria-label="Observatory and Move Log">
+          <!-- X-Ray Section (clean teaser when OFF, full MCTS telemetry when ON) -->
+          <div class="xray-card" id="xray-off-card">
+            <div class="xray-header" style="margin-bottom:0.35rem">
+              <h2 class="panel-title" style="margin:0">Grandmaster X-Ray</h2>
+              <span class="tag-chip">OFF</span>
+            </div>
+            <p class="xray-teaser-copy">Keep the board clean while learning — or enable live Rust MCTS win odds, board heatmaps, and best-line arrows anytime.</p>
+            <button type="button" class="icon-btn" id="btn-xray-enable" style="width:100%;justify-content:center">Enable X-Ray Overlay</button>
           </div>
 
-          <div id="xray-body">
+          <div id="xray-body" hidden>
+            <div class="xray-header">
+              <h2 class="panel-title" style="margin:0">Grandmaster X-Ray</h2>
+              <button type="button" class="icon-btn active-toggle" id="btn-xray-disable">Hide X-Ray</button>
+            </div>
+
             <div class="winbar-wrap">
               <div class="winbar-labels">
-                <span style="color:var(--p1)" id="winbar-p1-label">Amber 50.0%</span>
+                <span style="color:var(--p1)" id="winbar-p1-label">P1 50.0%</span>
                 <span class="mono" style="font-size:0.7rem;color:var(--text-muted)" id="xray-sims-label">MCTS</span>
-                <span style="color:var(--p2)" id="winbar-p2-label">Teal 50.0%</span>
+                <span style="color:var(--p2)" id="winbar-p2-label">P2 50.0%</span>
               </div>
-              <div class="winbar-track" role="meter" aria-label="Amber win probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" id="winbar-meter">
+              <div class="winbar-track" role="meter" aria-label="P1 win probability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" id="winbar-meter">
                 <div class="winbar-p1" id="winbar-p1-fill" style="width:50%"></div>
               </div>
             </div>
 
             <div class="pv-box">
-              <div class="control-label" style="margin:0">Principal Variation (Best Line)</div>
+              <div class="control-label" style="margin:0">Best Continuation (PV)</div>
               <div class="pv-list" id="pv-list">
                 <span class="pv-chip">Analyzing…</span>
               </div>
             </div>
 
-            <div class="control-label">Top Candidate Moves (Rollout Visits)</div>
+            <div class="control-label">Top Candidate Moves (Visits)</div>
             <div class="top-moves-list" id="top-moves-list"></div>
           </div>
 
-          <div class="scrubber-section">
-            <h2 class="panel-title" style="margin-bottom:0.45rem">
-              <span>Move History</span>
+          <!-- Play-by-Play Plain-English Log -->
+          <div class="playbyplay-section">
+            <h2 class="panel-title" style="margin-bottom:0.4rem">
+              <span>What Just Happened</span>
               <span class="mono" id="ply-counter">Ply 0 / 0</span>
             </h2>
+            <div class="playbyplay-feed" id="playbyplay-feed"></div>
+          </div>
+
+          <!-- History Scrubber -->
+          <div class="scrubber-section">
             <div class="scrubber-controls">
               <button type="button" class="icon-btn" id="btn-hist-start" aria-label="First ply">|&lt;</button>
               <button type="button" class="icon-btn" id="btn-hist-prev" aria-label="Previous ply">&lt;</button>

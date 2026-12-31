@@ -102,26 +102,8 @@ impl Session {
             })
             .collect();
 
-        let moves = s.legal_moves(&self.genome, g);
-        let moves_json: Vec<String> = moves
-            .as_slice()
-            .iter()
-            .map(|m| {
-                format!(
-                    "{{\"code\":{},\"from\":{},\"to\":{},\"kind\":\"{}\",\"extra\":{}}}",
-                    m.code,
-                    if m.from() == NONE_NODE { -1 } else { m.from() as i32 },
-                    if m.to() == NONE_NODE { -1 } else { m.to() as i32 },
-                    m.kind().name(),
-                    m.extra()
-                )
-            })
-            .collect();
-
-        let events_json: Vec<String> = self
-            .last_events
-            .iter()
-            .map(|ev| match ev {
+        let fmt_ev = |ev: &GameEvent| -> String {
+            match ev {
                 GameEvent::Swapped => "{\"type\":\"swapped\"}".to_string(),
                 GameEvent::Pushed { from, to, pitfall } => format!(
                     "{{\"type\":\"pushed\",\"from\":{},\"to\":{},\"pitfall\":{}}}",
@@ -144,8 +126,39 @@ impl Session {
                 GameEvent::Scored { color, delta } => {
                     format!("{{\"type\":\"scored\",\"color\":{},\"delta\":{}}}", color, delta)
                 }
+            }
+        };
+
+        let moves = s.legal_moves(&self.genome, g);
+        let me = s.current_color as usize;
+        let my_seat = s.active_seat();
+        let moves_json: Vec<String> = moves
+            .as_slice()
+            .iter()
+            .map(|m| {
+                let mut probe = *s;
+                let mut pev: Vec<GameEvent> = Vec::new();
+                probe.apply_move(*m, &self.genome, g, Some(&mut pev));
+                let wins = probe.outcome() == Outcome::WinSeat(my_seat);
+                let cap_delta = probe.captures[me].saturating_sub(s.captures[me]);
+                let score_delta = probe.scores[me].saturating_sub(s.scores[me]);
+                let pev_json: Vec<String> = pev.iter().map(&fmt_ev).collect();
+                format!(
+                    "{{\"code\":{},\"from\":{},\"to\":{},\"kind\":\"{}\",\"extra\":{},\"preview\":{{\"wins\":{},\"cap_delta\":{},\"score_delta\":{},\"events\":[{}]}}}}",
+                    m.code,
+                    if m.from() == NONE_NODE { -1 } else { m.from() as i32 },
+                    if m.to() == NONE_NODE { -1 } else { m.to() as i32 },
+                    m.kind().name(),
+                    m.extra(),
+                    wins,
+                    cap_delta,
+                    score_delta,
+                    pev_json.join(",")
+                )
             })
             .collect();
+
+        let events_json: Vec<String> = self.last_events.iter().map(&fmt_ev).collect();
 
         let outcome_str = match s.outcome() {
             Outcome::Ongoing => "ongoing",

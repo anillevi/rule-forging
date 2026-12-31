@@ -2,38 +2,43 @@
   'use strict';
 
   // =========================================================================
-  // 1. CURATED METADATA & "LEARN IN 30 SECONDS" VISUAL RULE CARDS
+  // 1. CURATED METADATA, PLAIN-ENGLISH GOALS & VISUAL LEGENDS
   // =========================================================================
   const GAMES_INFO = [
     {
       idx: 0,
       title: 'Trussline',
       genomeId: 'G2-03-TRI',
-      subtitle: 'Geodesic Triangular Truss · Magnetic Pull & Zugzwang',
-      winGoal: 'Immobilize opponent (0 legal moves) OR reach 6 captures.',
+      goalHtml: '<strong>WIN BY:</strong> Reaching <strong>6 captures</strong> OR trapping your rival with <strong>0 legal moves</strong>.',
+      legend: [
+        { sym: '+', bg: 'var(--p1-soft)', fg: 'var(--p1)', label: 'Deploy new piece' },
+        { sym: '•', bg: 'var(--p2-soft)', fg: 'var(--p2)', label: 'Slide 1–2 (pulls enemy behind!)' },
+        { sym: '✕', bg: 'var(--danger-soft)', fg: 'var(--danger)', label: 'Sandwich capture / Flip' },
+        { sym: '★', bg: 'var(--p1-soft)', fg: 'var(--p1)', label: 'Far-rim Crown (slide 3)' }
+      ],
       quickRules: [
         {
           icon: 'pull',
-          title: 'Slide 1–2 & Magnetic Pull',
-          desc: 'Slide along any truss line. Stepping away from an enemy directly behind you drags them 1 step into your vacated vertex!'
+          title: '1. Deploy (+) or Slide (•)',
+          desc: 'Drop a piece on any + socket next to yours, or slide 1–2 steps. Stepping away drags an enemy behind you into your vacated spot!'
         },
         {
           icon: 'sandwich',
-          title: 'Sandwich + Conversion Ripple',
-          desc: 'Flank an enemy between two allies on a line to capture it — and flip 1 adjacent enemy touching your stones!'
+          title: '2. Sandwich & Ripple Flip',
+          desc: 'Pin an enemy between two allies on a line to capture it — and flip 1 adjacent enemy touching your stones!'
         },
         {
           icon: 'crown',
-          title: 'Crown & Zugzwang Win',
-          desc: 'Reach the far rim to promote (slide 3, armored). Win by 6 captures or leaving your rival with zero legal moves.'
+          title: '3. Crown at Far Rim',
+          desc: 'Reach the glowing far rim to promote (★): slide up to 3 steps and resist being pulled. Hover any move to preview effects!'
         }
       ],
       rulebookHtml: `
         <p><strong>Trussline</strong> (<code>G2-03-TRI</code>, Gen 2, Score <strong>156.25</strong>) is fought across a 31-vertex geodesic triangular web with natural <strong>49.3% / 50.7%</strong> P1/P2 symmetry (no Pie Rule needed) and <strong>97.1%</strong> Deep-over-Shallow MCTS depth.</p>
         <h2>Actions on Your Turn</h2>
         <ul>
-          <li><strong>Deploy Reserve (10 pieces):</strong> Place a new piece on any empty vertex adjacent to a friendly piece.</li>
-          <li><strong>Slide &amp; Magnetic Pull:</strong> Slide a piece 1–2 steps (3 if Crowned) along a straight axis. Any equal/weaker enemy sitting 1 step directly behind your origin is magnetically pulled into the vacated node.</li>
+          <li><strong>Deploy Reserve (10 pieces):</strong> Click any <code>+</code> empty vertex adjacent to a friendly piece.</li>
+          <li><strong>Slide &amp; Magnetic Pull:</strong> Click your piece, then click a <code>•</code> destination 1–2 steps (3 if Crowned) along a straight axis. Any equal/weaker enemy sitting 1 step directly behind your origin is magnetically pulled into your vacated vertex!</li>
         </ul>
         <h2>Captures, Ripples &amp; Promotion</h2>
         <ul>
@@ -43,9 +48,8 @@
         </ul>
         <h2>Winning &amp; MCTS Grandmaster Tips</h2>
         <ul>
-          <li><strong>Victory:</strong> First to <strong>6 captures</strong>, or leave your opponent with <strong>zero legal moves</strong> (positional superko prevents looping).</li>
-          <li><strong>MCTS Tip #1:</strong> Deploy outward along flank anchors (<code>T26</code>, <code>T15</code>, <code>T3</code>) first to widen your placement network and multiply custodial axes.</li>
-          <li><strong>MCTS Tip #2:</strong> Look for retreating <em>Pull-Into-Pincer</em> forks that drag a defender between two allies, triggering both a capture and a Conversion Ripple on the same turn.</li>
+          <li><strong>Victory:</strong> First to <strong>6 captures</strong>, or leave your opponent with <strong>zero legal moves</strong>.</li>
+          <li><strong>Tip:</strong> Hover over any highlighted move before clicking — the board will draw exact Pull arrows, Sandwich targets, and Flip previews live!</li>
         </ul>
       `
     },
@@ -53,43 +57,42 @@
       idx: 1,
       title: 'Chasmwell',
       genomeId: 'G8-02-SQ6-CHASM-5',
-      subtitle: '6×6 Arena Chasm · Pitfall Push & Overload Cascades',
-      winGoal: 'First to 5 captures (Pitfall KO, 3-Surround, or Overload Cascade).',
+      goalHtml: '<strong>WIN BY:</strong> First to <strong>5 captures</strong> — shove foes into the central Chasm, surround with 3, or detonate height-3 towers!',
+      legend: [
+        { sym: '+', bg: 'var(--p1-soft)', fg: 'var(--p1)', label: 'Deploy piece' },
+        { sym: '→', bg: 'var(--p1-soft)', fg: 'var(--p1)', label: 'Push enemy' },
+        { sym: '✕', bg: 'var(--danger-soft)', fg: 'var(--danger)', label: 'Pitfall KO / Capture' },
+        { sym: '▲', bg: 'var(--success-soft)', fg: 'var(--success)', label: 'Stack (3 = Overload Blast ✦)' }
+      ],
       quickRules: [
         {
           icon: 'pitfall',
-          title: 'Shove Into the Arena Chasm',
-          desc: 'Push any equal/shorter enemy 1 tile along an 8-way ray. Knocking foes into the central 2×2 chasm or off the rim scores an instant Pitfall KO!'
+          title: '1. Shove Into the Chasm',
+          desc: 'Push any equal/shorter enemy 1 tile along an 8-way ray. Shoving them into the central 2×2 Chasm or off-edge scores an instant Pitfall KO!'
         },
         {
           icon: 'overload',
-          title: 'Stack to 3 → Overload Blast',
-          desc: 'Stack pieces up to height 3 (click a selected piece again or press Stack +1). Reaching height 3 detonates, blasting adjacent foes outward & flipping pinned enemies!'
+          title: '2. Stack to 3 → Blast (✦)',
+          desc: 'Select your piece and click ▲ Stack +1 (or merge) to hit height 3: it detonates, blasting adjacent foes outward & flipping pinned ones!'
         },
         {
           icon: 'surround',
-          title: '3-Surround & Pie Rule',
-          desc: 'Touch an enemy with 3 friendly stones to crush it. First to 5 captures wins. On Ply 1, Teal may invoke Swap Sides.'
+          title: '3. 3-Surround & Pie Rule',
+          desc: 'Touch any enemy with 3 friendly stones to crush it. First to 5 captures wins. On Ply 1, Teal may Swap Sides.'
         }
       ],
       rulebookHtml: `
-        <p><strong>Chasmwell</strong> (<code>G8-02-SQ6-CHASM-5</code>, Gen 8, Score <strong>153.24</strong>) is an 8-way arena brawl around a sunken 2×2 central abyss with <strong>100%</strong> H&gt;R, <strong>89.6%</strong> D&gt;S, <strong>51.1%</strong> Pie-balanced symmetry, and a dramatic <strong>79.6%</strong> comeback rate.</p>
+        <p><strong>Chasmwell</strong> (<code>G8-02-SQ6-CHASM-5</code>, Gen 8, Score <strong>153.24</strong>) is an 8-way arena brawl around a sunken 2×2 central abyss with <strong>100%</strong> H&gt;R, <strong>89.6%</strong> D&gt;S, <strong>51.1%</strong> Pie-balanced symmetry, and a <strong>79.6%</strong> comeback rate.</p>
         <h2>Actions on Your Turn</h2>
         <ul>
-          <li><strong>Deploy / Stack Reserve (9 pieces):</strong> Drop a piece adjacent to a friendly piece, OR stack directly onto a friendly piece (click a selected friendly piece a second time or press <em>Stack +1</em>).</li>
-          <li><strong>Slide &amp; Merge:</strong> Slide 1–2 tiles orthogonally or diagonally, or step onto an adjacent friendly piece to merge stacks (up to height 3).</li>
-          <li><strong>Pitfall Push:</strong> Move into an adjacent enemy of equal or lesser stack height to shove it 1 tile along the ray. Pushing it off the rim or into the <strong>central 2×2 Chasm</strong> eliminates it immediately (+1 capture)!</li>
+          <li><strong>Deploy / Stack Reserve (9 pieces):</strong> Click any <code>+</code> tile to deploy, OR select your piece and click <strong>▲ Stack +1 Here</strong> to raise a tower.</li>
+          <li><strong>Slide &amp; Merge:</strong> Slide 1–2 tiles orthogonally or diagonally, or move onto an adjacent friendly piece to merge stacks (up to height 3).</li>
+          <li><strong>Pitfall Push:</strong> Move into an adjacent enemy of equal/lesser stack height to shove it 1 tile along the ray. Pushing it off the rim or into the <strong>central 2×2 Chasm</strong> eliminates it immediately (+1 capture)!</li>
         </ul>
         <h2>Overload Cascades &amp; 3-Neighbor Surround</h2>
         <ul>
-          <li><strong>Overload Cascade:</strong> Hitting stack height 3 immediately drops the stack back to 1 and blasts all adjacent enemies 1 tile away — knocking chasm/edge-backed enemies to their doom and flipping pinned height-1 enemies (chaining up to 3 waves!).</li>
+          <li><strong>Overload Cascade:</strong> Hitting stack height 3 immediately drops the stack back to 1 and blasts all adjacent enemies 1 tile away — knocking chasm/edge-backed enemies to their doom and flipping pinned height-1 enemies!</li>
           <li><strong>3-Neighbor Surround:</strong> Any enemy touched by 3+ friendly stones is captured (height-2 stacks shed 1 layer).</li>
-        </ul>
-        <h2>Winning &amp; MCTS Grandmaster Tips</h2>
-        <ul>
-          <li><strong>Victory:</strong> First to <strong>5 captures</strong> (or immobilize opponent). On Ply 1, P2 may <strong>Swap Sides</strong>.</li>
-          <li><strong>MCTS Tip #1:</strong> Guard the 12 chasm-rim tiles — every tile bordering the central void is vulnerable to Pitfall KOs from multiple diagonal vectors.</li>
-          <li><strong>MCTS Tip #2:</strong> Park a height-2 stack next to two enemies to threaten an instant Reserve Stack-Overload detonation next turn!</li>
         </ul>
       `
     },
@@ -97,42 +100,41 @@
       idx: 2,
       title: 'Hexcrater',
       genomeId: 'G3-01-HEX',
-      subtitle: 'Hexagonal Caldera · Sanctuary Influence & Surrounds',
-      winGoal: 'First to 30 Influence points (Sanctuaries, Captures & Overloads).',
+      goalHtml: '<strong>WIN BY:</strong> First to <strong>30 Influence</strong> — hold the <strong>4 golden rim Sanctuaries</strong>, surround foes, &amp; unleash Overloads!',
+      legend: [
+        { sym: '◇', bg: 'var(--p1-soft)', fg: 'var(--p1)', label: 'Sanctuary (+1 Inf/turn)' },
+        { sym: '+', bg: 'var(--p1-soft)', fg: 'var(--p1)', label: 'Deploy piece' },
+        { sym: '→', bg: 'var(--p1-soft)', fg: 'var(--p1)', label: 'Shove off Sanctuary' },
+        { sym: '✦', bg: 'var(--danger-soft)', fg: 'var(--danger)', label: 'Height-3 / Sanc-3 Blast' }
+      ],
       quickRules: [
         {
           icon: 'sanc',
-          title: 'Hold the 4 Rim Sanctuaries',
-          desc: 'Score +1 Influence at the end of every turn for each golden crater Sanctuary you occupy (or dominate with 2+ adjacent allies). First to 30 wins!'
+          title: '1. Control 4 Sanctuaries (◇)',
+          desc: 'Score +1 Influence at turn end for each golden Sanctuary you occupy (or dominate with 2+ allies). First to 30 wins!'
         },
         {
           icon: 'push',
-          title: 'Tactical Shove & 3-Surround',
-          desc: 'Basic Push shoves enemies off Sanctuaries into empty hexes (non-lethal). Surround any enemy with 3 allies for +2 Influence (+1 vs stacked).'
+          title: '2. Shove & 3-Surround',
+          desc: 'Push rivals off Sanctuaries into empty hexes. Touch an enemy with 3 allies for a surround capture (+2 Influence)!'
         },
         {
           icon: 'overload',
-          title: 'Stack-3 OR Sanctuary-3 Overload',
-          desc: 'Reach height 3 OR hold a Sanctuary with 3 friendly neighbors to unleash a shockwave that knocks crater-backed enemies into the abyss!'
+          title: '3. Overload Cascades (✦)',
+          desc: 'Stack to height 3 OR hold a Sanctuary with 3 friendly neighbors to fire a shockwave that knocks crater-backed foes into the abyss!'
         }
       ],
       rulebookHtml: `
         <p><strong>Hexcrater</strong> (<code>G3-01-HEX</code>, Gen 3, Score <strong>138.90</strong>) is a crisp, zero-draw (<strong>0.0% draws</strong> across 920 games!) caldera-rim influence race with <strong>94.0%</strong> Shallow&gt;Heur, <strong>72.5%</strong> Deep&gt;Shallow, and <strong>52.9%</strong> Pie-balanced symmetry.</p>
         <h2>Actions on Your Turn</h2>
         <ul>
-          <li><strong>Deploy / Stack Reserve (10 pieces):</strong> Place on any empty hex adjacent to a friendly piece, on your home arc, or directly onto a glowing <strong>Sanctuary</strong> — OR stack onto a friendly piece (height &lt; 3).</li>
-          <li><strong>Slide &amp; Tactical Push:</strong> Slide 1–2 hexes along an axis, merge stacks, or push an equal/shorter enemy 1 hex into an empty cell (dislodging them off Sanctuaries!).</li>
+          <li><strong>Deploy / Stack Reserve (10 pieces):</strong> Click any <code>+</code> hex (adjacent to friendly, home arc, or directly onto a golden Sanctuary), OR select your piece and click <strong>▲ Stack +1 Here</strong>.</li>
+          <li><strong>Slide &amp; Tactical Push:</strong> Slide 1–2 hexes along an axis, merge stacks, or shove an equal/shorter enemy 1 hex into an empty cell to steal their Sanctuary!</li>
         </ul>
         <h2>Influence Engine &amp; Overload Cascades</h2>
         <ul>
-          <li><strong>End-of-Turn Influence (Ply ≥ 1):</strong> Gain <strong>+1 Influence</strong> for each Sanctuary you occupy, and <strong>+1</strong> for each empty Sanctuary where you have ≥ 2 adjacent pieces and strictly more than your opponent.</li>
-          <li><strong>Overload Cascade:</strong> Reaching stack height 3 — <em>OR</em> holding a Sanctuary with 3+ friendly neighbors — triggers an Overload shockwave that can knock rim/crater-backed foes into the void (+2 Influence KO!) and flip pinned pieces.</li>
-        </ul>
-        <h2>Winning &amp; MCTS Grandmaster Tips</h2>
-        <ul>
-          <li><strong>Victory:</strong> First player to reach <strong>30 Influence</strong>. On Ply 1, Teal may invoke <strong>Swap Sides</strong> (no Sanctuary points are awarded on ply 0).</li>
-          <li><strong>MCTS Tip #1:</strong> A height-2 stack parked on a Sanctuary cannot be pushed off by height-1 pieces and resists a single 3-surround, turning it into a durable point engine.</li>
-          <li><strong>MCTS Tip #2:</strong> Shoving an enemy off a Sanctuary creates an immediate +2 Influence per-turn swing while setting up 3-neighbor surround traps!</li>
+          <li><strong>End-of-Turn Influence (Ply ≥ 1):</strong> Gain <strong>+1 Influence</strong> for each Sanctuary you occupy, and <strong>+1</strong> for each empty Sanctuary where you have ≥ 2 adjacent pieces and strictly more than your rival.</li>
+          <li><strong>Overload Cascade:</strong> Reaching stack height 3 — <em>OR</em> holding a Sanctuary with 3+ friendly neighbors — triggers an Overload shockwave that knocks rim/crater-backed enemies into the void (+2 Influence KO)!</li>
         </ul>
       `
     }
@@ -179,9 +181,7 @@
         } else if (cmd === 'replay') {
           const arr = payload.codes || [];
           const ptr = arr.length ? ex.wasm_alloc_u32(arr.length) : 0;
-          if (arr.length) {
-            new Uint32Array(ex.memory.buffer, ptr, arr.length).set(arr);
-          }
+          if (arr.length) new Uint32Array(ex.memory.buffer, ptr, arr.length).set(arr);
           ex.wasm_replay_moves(ptr, arr.length);
           const st = readOut();
           if (arr.length) ex.wasm_free_u32(ptr, arr.length);
@@ -205,7 +205,7 @@
       this.fallbackEx = null;
       this.nextId = 1;
       this.pending = new Map();
-      this.modeLabel = 'Wasm Worker';
+      this.modeLabel = 'Rust Wasm Worker';
     }
 
     async boot() {
@@ -222,14 +222,11 @@
           if (ok) p.resolve(data);
           else p.reject(new Error(error));
         };
-        this.worker.onerror = (err) => {
-          console.error('Wasm worker error:', err);
-        };
+        this.worker.onerror = (err) => console.error('Wasm worker error:', err);
         await this.call('boot', { bytes });
         URL.revokeObjectURL(url);
         this.modeLabel = 'Rust Wasm Worker';
-      } catch (_workerErr) {
-        // Graceful fallback to direct main-thread Wasm if Blob Worker is blocked by CSP
+      } catch (_err) {
         const { instance } = await WebAssembly.instantiate(bytes, {});
         this.fallbackEx = instance.exports;
         this.worker = null;
@@ -245,7 +242,6 @@
           this.worker.postMessage({ id, cmd, payload });
         });
       }
-      // Main-thread fallback with yielding so UI paints smoothly
       return new Promise((resolve, reject) => {
         setTimeout(() => {
           try {
@@ -276,30 +272,31 @@
               ex.wasm_analyze_xray(payload.sims, payload.seed);
               resolve(readOut());
             }
-          } catch (e) {
-            reject(e);
-          }
+          } catch (e) { reject(e); }
         }, 4);
       });
     }
   }
 
   // =========================================================================
-  // 3. APPLICATION STATE
+  // 3. APPLICATION STATE (CLEAN DEFAULTS: X-RAY OFF, FRIENDLY CLUB BOT)
   // =========================================================================
   const engine = new WasmEngineClient();
   const app = {
     gameIdx: 0,
     meta: null,
     state: null,
-    mode: 'hvai',      // 'hvai' | 'hvh' | 'aivai'
-    humanSeat: 0,      // 0 = P1 Amber, 1 = P2 Teal
-    aiTierP1: 3,       // 0..3
-    aiTierP2: 2,       // 0..3
-    xrayEnabled: true,
+    mode: 'hvai',
+    humanSeat: 0,
+    aiTierP1: 3,
+    aiTierP2: 1,       // Friendly Club (1-Ply Heuristic) default!
+    xrayEnabled: false, // Clean uncluttered board on landing!
     xrayData: null,
+    hintMove: null,    // Coach Hint recommendation
     selectedNode: null,
-    moveHistory: [],   // [{ code, label, kind, seat, color }]
+    hoveredNode: null,
+    hoveredMove: null, // Exact legal move object currently hovered (or Stack+1 hover)
+    moveHistory: [],   // [{ code, from, to, label, kind, seat, color, narrative }]
     viewPly: 0,
     busy: false,
     spectateRunning: false,
@@ -309,7 +306,6 @@
     labFilter: 'all',
   };
 
-  // DOM helpers
   const $ = (id) => document.getElementById(id);
   const SVG_NS = 'http://www.w3.org/2000/svg';
   function svgEl(tag, attrs = {}) {
@@ -329,14 +325,106 @@
     $('engine-status-text').textContent = label || (busy ? 'Thinking…' : engine.modeLabel);
   }
 
+  function nodeLbl(id) {
+    return (app.meta && id >= 0 && app.meta.nodes[id]) ? app.meta.nodes[id].label : '';
+  }
+
   // =========================================================================
-  // 4. GAME LIFECYCLE & MOVE EXECUTION
+  // 4. PLAIN-ENGLISH MOVE & EVENT NARRATOR
+  // =========================================================================
+  function formatMoveLabel(mv) {
+    if (!app.meta || !mv) return '';
+    if (mv.kind === 'swap') return 'SWAP';
+    const toLbl = nodeLbl(mv.to);
+    const fromLbl = nodeLbl(mv.from);
+    if (mv.kind === 'place') return '+' + toLbl;
+    if (mv.kind === 'stack_place') return '++' + toLbl;
+    if (mv.kind === 'push') return `${fromLbl}⇒${toLbl}`;
+    if (mv.kind === 'stack') return `${fromLbl}⊕${toLbl}`;
+    if (mv.kind === 'capture') return `${fromLbl}×${toLbl}`;
+    if (mv.kind === 'leap') return `${fromLbl}↷${toLbl}`;
+    return `${fromLbl}→${toLbl}`;
+  }
+
+  function describeEventsPlain(events, wins, isFuture) {
+    if (!events || events.length === 0) return wins ? (isFuture ? 'wins immediately!' : 'and won the game!') : '';
+    const parts = [];
+    const seen = new Set();
+    for (const ev of events) {
+      if (ev.type === 'swapped') parts.push(isFuture ? 'claims P1’s opening' : 'claimed P1’s opening');
+      else if (ev.type === 'pulled') parts.push(`${isFuture ? 'magnetically pulls' : 'pulled'} ${nodeLbl(ev.from)} → ${nodeLbl(ev.to)}`);
+      else if (ev.type === 'pushed' && ev.pitfall) parts.push(`<strong>Pitfall KO</strong> at ${nodeLbl(ev.from)} (+1 cap)`);
+      else if (ev.type === 'pushed' && !ev.pitfall) parts.push(`${isFuture ? 'shoves' : 'shoved'} enemy to ${nodeLbl(ev.to)}`);
+      else if (ev.type === 'captured') {
+        if (ev.reason === 'pitfall') continue; // already described above
+        const key = `cap-${ev.cell}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const why = ev.reason === 'custodial' ? 'Sandwich capture'
+          : ev.reason === 'surround' ? '3-Surround capture'
+          : ev.reason === 'overload_ko' ? 'Overload Pitfall KO'
+          : 'Capture';
+        parts.push(`<strong>${why}</strong> on ${nodeLbl(ev.cell)}`);
+      } else if (ev.type === 'cascade') {
+        if (ev.kind === 'overload') parts.push(`<strong>Overload Blast</strong> from ${nodeLbl(ev.origin)}`);
+        else if (ev.kind === 'ripple_flip') parts.push(`<strong>Conversion Ripple</strong> flips ${nodeLbl(ev.origin)}`);
+        else parts.push(`<strong>Shockwave</strong> from ${nodeLbl(ev.origin)}`);
+      } else if (ev.type === 'promoted') {
+        parts.push(`<strong>Crowned ★</strong> at ${nodeLbl(ev.cell)}`);
+      } else if (ev.type === 'scored' && app.meta?.genome?.win_family === 'ResourceThreshold') {
+        parts.push(`<strong>+${ev.delta} Influence</strong>`);
+      }
+    }
+    if (wins) parts.push(`<strong>WINS THE MATCH!</strong>`);
+    return parts.join(' · ');
+  }
+
+  function describeMovePlain(mv, actorLabel, events, wins, isFuture) {
+    const toL = nodeLbl(mv.to);
+    const fromL = nodeLbl(mv.from);
+    let base = '';
+    if (mv.kind === 'swap') {
+      base = isFuture ? 'Swap sides (Pie Rule)' : `${actorLabel} invoked <strong>Pie Rule Swap</strong>`;
+    } else if (mv.kind === 'place') {
+      base = isFuture ? `Deploy new piece on <strong>${toL}</strong>` : `${actorLabel} deployed on <strong>${toL}</strong>`;
+    } else if (mv.kind === 'stack_place') {
+      base = isFuture ? `Stack reserve (+1) onto <strong>${toL}</strong>` : `${actorLabel} reinforced <strong>${toL}</strong> (+1 stack)`;
+    } else if (mv.kind === 'stack') {
+      base = isFuture ? `Merge stack <strong>${fromL} → ${toL}</strong>` : `${actorLabel} merged stack <strong>${fromL} → ${toL}</strong>`;
+    } else if (mv.kind === 'push') {
+      base = isFuture ? `Shove <strong>${fromL} → ${toL}</strong>` : `${actorLabel} pushed <strong>${fromL} → ${toL}</strong>`;
+    } else {
+      base = isFuture ? `Slide <strong>${fromL} → ${toL}</strong>` : `${actorLabel} slid <strong>${fromL} → ${toL}</strong>`;
+    }
+    const extra = describeEventsPlain(events, wins, isFuture);
+    return extra ? `${base} — ${extra}` : base;
+  }
+
+  // Classify a move's highest-priority visual badge so destinations are immediately readable
+  function classifyMoveBadge(mv) {
+    const pv = mv.preview || { wins: false, events: [] };
+    if (pv.wins) return { sym: '★', color: 'var(--p1)', lethal: true };
+    const evs = pv.events || [];
+    if (evs.some((e) => e.type === 'cascade')) return { sym: '✦', color: 'var(--p1)', lethal: true };
+    if (evs.some((e) => e.type === 'captured' || (e.type === 'pushed' && e.pitfall))) return { sym: '✕', color: 'var(--danger)', lethal: true };
+    if (mv.kind === 'push') return { sym: '→', color: 'var(--p1)', lethal: false };
+    if (mv.kind === 'stack' || mv.kind === 'stack_place') return { sym: '▲', color: 'var(--success)', lethal: false };
+    if (evs.some((e) => e.type === 'pulled')) return { sym: '⇄', color: 'var(--p2)', lethal: false };
+    if (mv.kind === 'place') return { sym: '+', color: 'var(--p1)', lethal: false };
+    return { sym: '•', color: 'var(--p2)', lethal: false };
+  }
+
+  // =========================================================================
+  // 5. GAME LIFECYCLE, UNDO, COACH HINT & MOVE EXECUTION
   // =========================================================================
   async function loadGame(idx) {
     stopSpectator();
     app.requestToken++;
     app.gameIdx = idx;
     app.selectedNode = null;
+    app.hoveredNode = null;
+    app.hoveredMove = null;
+    app.hintMove = null;
     app.moveHistory = [];
     app.viewPly = 0;
     app.xrayData = null;
@@ -347,7 +435,9 @@
 
     const info = GAMES_INFO[idx];
     $('genome-id-badge').textContent = info.genomeId;
+    $('goal-callout').innerHTML = info.goalHtml;
     renderQuickRules(info);
+    renderLegend(info);
 
     setEngineBusy(true, 'Loading Wasm…');
     const { meta, state } = await engine.call('init', { gameIdx: idx });
@@ -356,78 +446,112 @@
     setEngineBusy(false);
 
     renderAll();
-    await refreshXrayIfEnabled();
+    if (app.xrayEnabled) await refreshXrayIfEnabled();
     maybeTriggerAiTurn();
-  }
-
-  function formatMoveLabel(mv) {
-    if (!app.meta) return '';
-    if (mv.kind === 'swap') return 'SWAP';
-    const toLbl = mv.to >= 0 ? app.meta.nodes[mv.to].label : '';
-    const fromLbl = mv.from >= 0 ? app.meta.nodes[mv.from].label : '';
-    if (mv.kind === 'place') return '+' + toLbl;
-    if (mv.kind === 'stack_place') return '++' + toLbl;
-    if (mv.kind === 'push') return `${fromLbl}⇒${toLbl}`;
-    if (mv.kind === 'stack') return `${fromLbl}⊕${toLbl}`;
-    if (mv.kind === 'capture') return `${fromLbl}×${toLbl}`;
-    if (mv.kind === 'leap') return `${fromLbl}↷${toLbl}`;
-    return `${fromLbl}→${toLbl}`;
   }
 
   async function executeMove(moveObj) {
     if (!app.state || app.state.outcome !== 'ongoing') return;
     const token = ++app.requestToken;
 
-    // If scrubbed back in history, branch from viewPly
     if (app.viewPly < app.moveHistory.length) {
       app.moveHistory = app.moveHistory.slice(0, app.viewPly);
     }
 
     const prevSeat = app.state.active_seat;
     const prevColor = app.state.current_color;
+    const isAiActor = (app.mode === 'hvai' && prevSeat !== app.humanSeat) || app.mode === 'aivai';
+    const actorLabel = `${prevColor === 0 ? 'Amber' : 'Teal'}${isAiActor ? ' AI' : ''}`;
     const lbl = formatMoveLabel(moveObj);
 
     const newState = await engine.call('apply', { code: moveObj.code });
     if (token !== app.requestToken) return;
 
+    const won = newState.outcome === 'win_p1' || newState.outcome === 'win_p2';
+    const narrative = describeMovePlain(moveObj, actorLabel, newState.events, won, false);
+
     app.moveHistory.push({
       code: moveObj.code,
+      from: moveObj.from,
+      to: moveObj.to,
       label: lbl,
       kind: moveObj.kind,
       seat: prevSeat,
       color: prevColor,
+      narrative,
     });
     app.viewPly = app.moveHistory.length;
     app.state = newState;
     app.selectedNode = null;
+    app.hoveredNode = null;
+    app.hoveredMove = null;
+    app.hintMove = null;
     app.xrayData = null;
 
     renderAll();
     animateLastEvents();
-    await refreshXrayIfEnabled();
+    if (app.xrayEnabled) await refreshXrayIfEnabled();
     if (token !== app.requestToken) return;
     maybeTriggerAiTurn();
   }
 
-  async function scrubToPly(targetPly) {
+  async function undoTurn() {
+    if (app.viewPly === 0 || app.busy) return;
+    stopSpectator();
+    let target = app.viewPly - 1;
+    // In vs AI mode, rewind back to human's turn so Undo immediately lets them replay!
+    if (app.mode === 'hvai' && target > 0 && app.state.active_seat === app.humanSeat) {
+      target = Math.max(0, app.viewPly - 2);
+    }
+    await scrubToPly(target, true);
+  }
+
+  async function requestCoachHint() {
+    if (!app.state || app.state.outcome !== 'ongoing' || app.busy) return;
+    const token = app.requestToken;
+    setEngineBusy(true, 'Coach thinking…');
+    const res = await engine.call('xray', { sims: 360, seed: nextSeed() });
+    if (token !== app.requestToken) return;
+    setEngineBusy(false);
+
+    const mv = app.state.legal_moves.find((m) => m.code === res.best_move) || app.state.legal_moves[0];
+    if (!mv) return;
+    app.hintMove = mv;
+    // If hint moves a piece, auto-select that piece so user can see all its options too!
+    if (mv.from >= 0) app.selectedNode = mv.from;
+    else app.selectedNode = null;
+
+    const plain = describeMovePlain(mv, '', mv.preview?.events, mv.preview?.wins, true);
+    $('coach-text').innerHTML = `<strong>Coach Hint:</strong> ${plain}`;
+    $('coach-banner').hidden = false;
+    renderAll();
+  }
+
+  async function scrubToPly(targetPly, truncate = false) {
     stopSpectator();
     const clamped = Math.max(0, Math.min(app.moveHistory.length, targetPly));
-    if (clamped === app.viewPly) return;
+    if (clamped === app.viewPly && !truncate) return;
     const token = ++app.requestToken;
+    if (truncate) {
+      app.moveHistory = app.moveHistory.slice(0, clamped);
+    }
     app.viewPly = clamped;
     app.selectedNode = null;
+    app.hoveredNode = null;
+    app.hoveredMove = null;
+    app.hintMove = null;
     const codes = app.moveHistory.slice(0, clamped).map((h) => h.code);
     const st = await engine.call('replay', { codes });
     if (token !== app.requestToken) return;
     app.state = st;
     app.xrayData = null;
     renderAll();
-    await refreshXrayIfEnabled();
+    if (app.xrayEnabled) await refreshXrayIfEnabled();
   }
 
   function isHumanTurn() {
     if (!app.state || app.state.outcome !== 'ongoing') return false;
-    if (app.viewPly < app.moveHistory.length) return true; // allow branching from scrubbed ply
+    if (app.viewPly < app.moveHistory.length) return true;
     if (app.mode === 'hvh') return true;
     if (app.mode === 'hvai') return app.state.active_seat === app.humanSeat;
     return false;
@@ -448,26 +572,22 @@
       ? app.aiTierP2
       : (app.state.active_seat === 0 ? app.aiTierP1 : app.aiTierP2);
     const sims = tier === 3 ? 1500 : (tier === 2 ? 150 : 0);
-    const tierNames = ['Random', 'Heuristic', 'Shallow MCTS', 'Deep MCTS'];
+    const tierNames = ['Casual Bot', 'Club Bot', 'Master MCTS', 'Grandmaster MCTS'];
 
     setEngineBusy(true, `${tierNames[tier]}…`);
     const res = await engine.call('ai', { tier, sims, seed: nextSeed() });
     if (token !== app.requestToken) return;
     setEngineBusy(false);
 
-    // If X-Ray is on and AI already ran MCTS, reuse its exact telemetry briefly before applying!
     const chosen = app.state.legal_moves.find((m) => m.code === res.best_move) || app.state.legal_moves[0];
     if (!chosen) return;
 
-    if (app.mode === 'aivai') {
-      app.spectateTimer = setTimeout(() => {
-        if (token === app.requestToken && app.spectateRunning) {
-          executeMove(chosen);
-        }
-      }, 420);
-    } else {
-      await executeMove(chosen);
-    }
+    // Brief natural pause (320ms) so the player clearly sees their own move settle before AI replies
+    app.spectateTimer = setTimeout(() => {
+      if (token === app.requestToken && (app.mode !== 'aivai' || app.spectateRunning)) {
+        executeMove(chosen);
+      }
+    }, app.mode === 'aivai' ? 480 : 320);
   }
 
   async function refreshXrayIfEnabled() {
@@ -497,8 +617,39 @@
   }
 
   // =========================================================================
-  // 5. BOARD INTERACTION (CLICK TO SELECT / PLACE / MOVE / PUSH / STACK)
+  // 6. INTUITIVE BOARD INTERACTION (HOVER TO PREVIEW, CLICK TO PLAY)
   // =========================================================================
+  function resolveHoverMoveForNode(nodeId) {
+    if (!app.state || app.state.outcome !== 'ongoing' || !isHumanTurn()) return null;
+    const moves = app.state.legal_moves;
+    if (app.selectedNode !== null) {
+      const mv = moves.find((m) => m.from === app.selectedNode && m.to === nodeId);
+      if (mv) return mv;
+      if (nodeId === app.selectedNode) {
+        return moves.find((m) => m.kind === 'stack_place' && m.to === nodeId) || null;
+      }
+      return moves.find((m) => m.kind === 'place' && m.to === nodeId) || null;
+    }
+    return moves.find((m) => m.kind === 'place' && m.to === nodeId) || null;
+  }
+
+  function handleNodeEnter(nodeId) {
+    if (!app.state || app.state.outcome !== 'ongoing' || app.busy || !isHumanTurn()) return;
+    if (app.hoveredNode === nodeId) return;
+    app.hoveredNode = nodeId;
+    app.hoveredMove = resolveHoverMoveForNode(nodeId);
+    renderBoard();
+    renderNarrator();
+  }
+
+  function handleNodeLeave(nodeId) {
+    if (app.hoveredNode !== nodeId) return;
+    app.hoveredNode = null;
+    app.hoveredMove = null;
+    renderBoard();
+    renderNarrator();
+  }
+
   function handleNodeClick(nodeId) {
     if (!app.state || app.state.outcome !== 'ongoing' || app.busy) return;
     if (!isHumanTurn()) return;
@@ -507,78 +658,55 @@
     const myColor = app.state.current_color;
     const cell = app.state.cells[nodeId];
 
-    // 1. If a piece is currently selected:
     if (app.selectedNode !== null) {
-      // Clicking the same selected piece again: if stack_place is legal there, execute stack_place; else deselect
       if (nodeId === app.selectedNode) {
         const sp = moves.find((m) => m.kind === 'stack_place' && m.to === nodeId);
-        if (sp) {
-          executeMove(sp);
-          return;
-        }
+        if (sp) { executeMove(sp); return; }
         app.selectedNode = null;
-        renderBoard();
-        updateActionButtons();
+        app.hoveredMove = null;
+        renderAll();
         return;
       }
-
-      // Check if clicking a legal destination from selectedNode
       const moveFromSelected = moves.find((m) => m.from === app.selectedNode && m.to === nodeId);
-      if (moveFromSelected) {
-        executeMove(moveFromSelected);
-        return;
-      }
+      if (moveFromSelected) { executeMove(moveFromSelected); return; }
 
-      // Clicking another friendly piece -> switch selection
       if (cell && cell.o === myColor) {
         const hasFrom = moves.some((m) => m.from === nodeId || (m.kind === 'stack_place' && m.to === nodeId));
         if (hasFrom) {
           app.selectedNode = nodeId;
-          renderBoard();
-          updateActionButtons();
+          app.hoveredMove = null;
+          renderAll();
           return;
         }
       }
 
-      // Clicking an empty legal placement cell -> execute placement directly
       const placeMove = moves.find((m) => m.kind === 'place' && m.to === nodeId);
-      if (placeMove) {
-        executeMove(placeMove);
-        return;
-      }
+      if (placeMove) { executeMove(placeMove); return; }
 
       app.selectedNode = null;
-      renderBoard();
-      updateActionButtons();
+      app.hoveredMove = null;
+      renderAll();
       return;
     }
 
-    // 2. No piece currently selected:
-    // Clicking a friendly piece -> select it (or stack_place if it has ONLY stack_place)
     if (cell && cell.o === myColor) {
-      const fromMoves = moves.filter((m) => m.from === nodeId);
-      const sp = moves.find((m) => m.kind === 'stack_place' && m.to === nodeId);
-      if (fromMoves.length > 0 || sp) {
+      const hasAction = moves.some((m) => m.from === nodeId || (m.kind === 'stack_place' && m.to === nodeId));
+      if (hasAction) {
         app.selectedNode = nodeId;
-        renderBoard();
-        updateActionButtons();
+        app.hoveredMove = null;
+        renderAll();
         return;
       }
     }
 
-    // Clicking an empty cell with legal placement -> place immediately!
     const placeMove = moves.find((m) => m.kind === 'place' && m.to === nodeId);
-    if (placeMove) {
-      executeMove(placeMove);
-    }
+    if (placeMove) executeMove(placeMove);
   }
 
   // =========================================================================
-  // 6. BESPOKE SVG BOARD RENDERING FOR ALL 3 TOPOLOGIES
+  // 7. BESPOKE SVG BOARD RENDERING WITH LIVE TACTICAL HOVER PREVIEWS
   // =========================================================================
-  function toSvgCoord(x, y) {
-    return [x * 98, y * 98];
-  }
+  function toSvgCoord(x, y) { return [x * 98, y * 98]; }
 
   function hexPoints(cx, cy, r) {
     const pts = [];
@@ -598,6 +726,23 @@
     return pts.join(' ');
   }
 
+  function drawCalloutPill(layer, x, y, text, color) {
+    const w = Math.max(20, text.length * 4.2 + 8);
+    layer.appendChild(svgEl('rect', {
+      x: (x - w / 2).toFixed(1), y: (y - 5.5).toFixed(1),
+      width: w.toFixed(1), height: '10.5', rx: '3.2',
+      fill: 'var(--surface-sunken)', stroke: color, 'stroke-width': '1',
+      'pointer-events': 'none'
+    }));
+    const t = svgEl('text', {
+      x: x.toFixed(1), y: (y + 2.1).toFixed(1), 'text-anchor': 'middle',
+      fill: color, 'font-size': '5.2', 'font-family': 'var(--font-mono)', 'font-weight': '800',
+      'pointer-events': 'none'
+    });
+    t.textContent = text;
+    layer.appendChild(t);
+  }
+
   function renderBoard() {
     const svg = $('board-svg');
     if (!app.meta || !app.state) return;
@@ -607,25 +752,45 @@
     const state = app.state;
     const family = meta.genome.topology_family;
     const r = meta.cell_radius * 98;
+    const canAct = state.outcome === 'ongoing' && isHumanTurn();
 
-    // Defs for markers and subtle gradients
     const defs = svgEl('defs');
     defs.innerHTML = `
-      <marker id="pv-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <marker id="arr-gold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
         <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--p1)" />
+      </marker>
+      <marker id="arr-teal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--p2)" />
+      </marker>
+      <marker id="arr-trail" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--text-muted)" />
       </marker>
     `;
     svg.appendChild(defs);
 
     const legalFromSelected = new Map();
-    const legalPlaces = new Set();
-    const legalStackPlaces = new Set();
-    if (state.outcome === 'ongoing' && isHumanTurn()) {
+    const legalPlaces = new Map();
+    const movablePieces = new Set();
+    const tacticalPieces = new Set(); // Friendly pieces that currently have a capture/KO/overload/win move!
+    const hoverPieceMoves = new Map();
+
+    if (canAct) {
       for (const mv of state.legal_moves) {
-        if (mv.kind === 'place') legalPlaces.add(mv.to);
-        if (mv.kind === 'stack_place') legalStackPlaces.add(mv.to);
+        if (mv.kind === 'place') legalPlaces.set(mv.to, mv);
+        if (mv.from >= 0) {
+          movablePieces.add(mv.from);
+          const b = classifyMoveBadge(mv);
+          if (b.lethal) tacticalPieces.add(mv.from);
+        } else if (mv.kind === 'stack_place') {
+          movablePieces.add(mv.to);
+          if (classifyMoveBadge(mv).lethal) tacticalPieces.add(mv.to);
+        }
         if (app.selectedNode !== null && mv.from === app.selectedNode) {
           legalFromSelected.set(mv.to, mv);
+        }
+        // Soft preview of piece destinations when hovering an unselected friendly piece
+        if (app.selectedNode === null && app.hoveredNode !== null && mv.from === app.hoveredNode) {
+          hoverPieceMoves.set(mv.to, mv);
         }
       }
     }
@@ -633,13 +798,14 @@
     const baseLayer = svgEl('g', { id: 'layer-base' });
     const heatLayer = svgEl('g', { id: 'layer-heat' });
     const nodesLayer = svgEl('g', { id: 'layer-nodes' });
+    const trailLayer = svgEl('g', { id: 'layer-trail' });
     const piecesLayer = svgEl('g', { id: 'layer-pieces' });
+    const previewLayer = svgEl('g', { id: 'layer-preview' });
     const overlayLayer = svgEl('g', { id: 'layer-overlay' });
-    svg.append(baseLayer, heatLayer, nodesLayer, piecesLayer, overlayLayer);
+    svg.append(baseLayer, heatLayer, nodesLayer, trailLayer, piecesLayer, previewLayer, overlayLayer);
 
-    // A. Topology-Specific Background Geometry
+    // A. Topology Background
     if (family === 'TriangularNetwork') {
-      // Draw equilateral triangular facets
       meta.triangles.forEach(([a, b, c], idx) => {
         const [x1, y1] = toSvgCoord(meta.nodes[a].x, meta.nodes[a].y);
         const [x2, y2] = toSvgCoord(meta.nodes[b].x, meta.nodes[b].y);
@@ -647,38 +813,26 @@
         baseLayer.appendChild(svgEl('polygon', {
           points: `${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)} ${x3.toFixed(1)},${y3.toFixed(1)}`,
           fill: idx % 2 === 0 ? 'var(--board-tile)' : 'var(--board-tile-alt)',
-          'fill-opacity': '0.55',
-          stroke: 'var(--board-stroke)',
-          'stroke-width': '0.6',
-          'stroke-opacity': '0.55'
+          'fill-opacity': '0.55', stroke: 'var(--board-stroke)', 'stroke-width': '0.6', 'stroke-opacity': '0.55'
         }));
       });
-      // Crisp axial truss struts
       for (const [u, v] of meta.edges) {
         const [x1, y1] = toSvgCoord(meta.nodes[u].x, meta.nodes[u].y);
         const [x2, y2] = toSvgCoord(meta.nodes[v].x, meta.nodes[v].y);
         baseLayer.appendChild(svgEl('line', {
-          x1: x1.toFixed(1), y1: y1.toFixed(1),
-          x2: x2.toFixed(1), y2: y2.toFixed(1),
-          stroke: 'var(--board-stroke)',
-          'stroke-width': '1.35',
-          'stroke-opacity': '0.85'
+          x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1),
+          stroke: 'var(--board-stroke)', 'stroke-width': '1.35', 'stroke-opacity': '0.85'
         }));
       }
     } else if (family === 'SquareVoidGrid') {
-      // Dramatic sunken 2x2 Arena Chasm voids
       for (const [vx, vy] of meta.voids) {
         const [cx, cy] = toSvgCoord(vx, vy);
         const half = r * 1.06;
         baseLayer.appendChild(svgEl('rect', {
           x: (cx - half).toFixed(1), y: (cy - half).toFixed(1),
-          width: (half * 2).toFixed(1), height: (half * 2).toFixed(1),
-          rx: '3',
-          fill: 'var(--board-void)',
-          stroke: 'var(--danger)',
-          'stroke-width': '1.1',
-          'stroke-opacity': '0.65',
-          'stroke-dasharray': '3 2'
+          width: (half * 2).toFixed(1), height: (half * 2).toFixed(1), rx: '3',
+          fill: 'var(--board-void)', stroke: 'var(--danger)',
+          'stroke-width': '1.1', 'stroke-opacity': '0.65', 'stroke-dasharray': '3 2'
         }));
         baseLayer.appendChild(svgEl('line', {
           x1: (cx - half + 4).toFixed(1), y1: (cy - half + 4).toFixed(1),
@@ -691,33 +845,27 @@
           stroke: 'var(--danger)', 'stroke-width': '0.7', 'stroke-opacity': '0.35'
         }));
       }
-      // Crisp "CHASM" center emblem with recessed pill backing
       baseLayer.appendChild(svgEl('rect', {
         x: '-17', y: '-5.5', width: '34', height: '11', rx: '3',
         fill: 'var(--board-void)', stroke: 'var(--danger)', 'stroke-width': '0.7', 'stroke-opacity': '0.6'
       }));
       const chasmTxt = svgEl('text', {
-        x: '0', y: '2.1', 'text-anchor': 'middle',
-        fill: 'var(--danger)', 'fill-opacity': '0.88',
+        x: '0', y: '2.1', 'text-anchor': 'middle', fill: 'var(--danger)', 'fill-opacity': '0.9',
         'font-size': '5.6', 'font-family': 'var(--font-mono)', 'font-weight': '700', 'letter-spacing': '1.2'
       });
       chasmTxt.textContent = 'CHASM';
       baseLayer.appendChild(chasmTxt);
     } else if (family === 'HexGrid') {
-      // Recessed central volcanic crater void
       for (const [vx, vy] of meta.voids) {
         const [cx, cy] = toSvgCoord(vx, vy);
         baseLayer.appendChild(svgEl('polygon', {
           points: hexPoints(cx, cy, r * 0.96),
-          fill: 'var(--board-void)',
-          stroke: 'var(--danger)',
-          'stroke-width': '1.2',
-          'stroke-opacity': '0.65',
-          'stroke-dasharray': '3.5 2.5'
+          fill: 'var(--board-void)', stroke: 'var(--danger)',
+          'stroke-width': '1.2', 'stroke-opacity': '0.65', 'stroke-dasharray': '3.5 2.5'
         }));
         const cTxt = svgEl('text', {
           x: cx.toFixed(1), y: (cy + 1.6).toFixed(1), 'text-anchor': 'middle',
-          fill: 'var(--danger)', 'fill-opacity': '0.8',
+          fill: 'var(--danger)', 'fill-opacity': '0.85',
           'font-size': '4.4', 'font-family': 'var(--font-mono)', 'font-weight': '700', 'letter-spacing': '0.8'
         });
         cTxt.textContent = 'CRATER';
@@ -725,21 +873,24 @@
       }
     }
 
-    // B. Interactive Nodes / Tiles + X-Ray Heatmap Overlay
+    // B. Nodes / Tiles + Clear Move-Type Symbols
     const heatArr = (app.xrayEnabled && app.xrayData && app.xrayData.cell_heat) ? app.xrayData.cell_heat : null;
 
     for (const node of meta.nodes) {
       const [cx, cy] = toSvgCoord(node.x, node.y);
       const g = svgEl('g', { class: 'node-group', 'data-node': node.id });
       g.addEventListener('click', () => handleNodeClick(node.id));
+      g.addEventListener('mouseenter', () => handleNodeEnter(node.id));
+      g.addEventListener('mouseleave', () => handleNodeLeave(node.id));
 
       const isSelected = app.selectedNode === node.id;
       const moveTarget = legalFromSelected.get(node.id);
-      const canPlaceHere = app.selectedNode === null && legalPlaces.has(node.id);
+      const softTarget = hoverPieceMoves.get(node.id);
+      const placeMv = app.selectedNode === null ? legalPlaces.get(node.id) : null;
 
       let strokeColor = 'var(--board-stroke)';
       let strokeW = '1.2';
-      let fillColor = node.sanctuary ? 'var(--board-sanc)' : 'var(--board-tile)';
+      let fillColor = (node.sanctuary && family !== 'TriangularNetwork') ? 'var(--board-sanc)' : 'var(--board-tile)';
 
       if (family === 'TriangularNetwork') {
         if (node.far0) strokeColor = 'var(--p1)';
@@ -748,43 +899,32 @@
 
       if (isSelected) {
         strokeColor = 'var(--p1)';
-        strokeW = '2.4';
+        strokeW = '2.5';
       } else if (moveTarget) {
-        strokeColor = moveTarget.kind === 'push' ? 'var(--p1)'
-          : moveTarget.kind === 'stack' ? 'var(--success)'
-          : 'var(--p2)';
-        strokeW = '2.1';
+        const b = classifyMoveBadge(moveTarget);
+        strokeColor = b.color;
+        strokeW = b.lethal ? '2.4' : '1.9';
+      } else if (softTarget) {
+        strokeColor = classifyMoveBadge(softTarget).color;
+        strokeW = '1.6';
       }
 
-      // Tile shape per board family
       if (family === 'HexGrid') {
         g.appendChild(svgEl('polygon', {
-          class: 'tile-shape',
-          points: hexPoints(cx, cy, r * 0.94),
-          fill: fillColor,
-          stroke: strokeColor,
-          'stroke-width': strokeW
+          class: 'tile-shape', points: hexPoints(cx, cy, r * 0.94),
+          fill: fillColor, stroke: strokeColor, 'stroke-width': strokeW
         }));
       } else if (family === 'SquareVoidGrid') {
         const half = r * 0.98;
         g.appendChild(svgEl('rect', {
-          class: 'tile-shape',
-          x: (cx - half).toFixed(1), y: (cy - half).toFixed(1),
-          width: (half * 2).toFixed(1), height: (half * 2).toFixed(1),
-          rx: '3.5',
-          fill: fillColor,
-          stroke: strokeColor,
-          'stroke-width': strokeW
+          class: 'tile-shape', x: (cx - half).toFixed(1), y: (cy - half).toFixed(1),
+          width: (half * 2).toFixed(1), height: (half * 2).toFixed(1), rx: '3.5',
+          fill: fillColor, stroke: strokeColor, 'stroke-width': strokeW
         }));
       } else {
-        // TriangularNetwork vertex medallion
         g.appendChild(svgEl('circle', {
-          class: 'tile-shape',
-          cx: cx.toFixed(1), cy: cy.toFixed(1),
-          r: (r * 0.94).toFixed(1),
-          fill: fillColor,
-          stroke: strokeColor,
-          'stroke-width': strokeW
+          class: 'tile-shape', cx: cx.toFixed(1), cy: cy.toFixed(1), r: (r * 0.94).toFixed(1),
+          fill: fillColor, stroke: strokeColor, 'stroke-width': strokeW
         }));
       }
 
@@ -793,72 +933,67 @@
         const sr = r * 0.56;
         g.appendChild(svgEl('polygon', {
           points: `${cx},${cy - sr} ${cx + sr * 0.72},${cy} ${cx},${cy + sr} ${cx - sr * 0.72},${cy}`,
-          fill: 'none',
-          stroke: 'var(--p1)',
-          'stroke-width': '1.0',
-          'stroke-opacity': '0.78',
-          'pointer-events': 'none'
+          fill: 'none', stroke: 'var(--p1)', 'stroke-width': '1.05', 'stroke-opacity': '0.85', 'pointer-events': 'none'
         }));
       }
 
-      // Grandmaster X-Ray Heatmap Glow
+      // Optional X-Ray Heatmap Glow (ONLY when X-Ray is ON!)
       if (heatArr && heatArr[node.id] && heatArr[node.id].v > 0) {
         const h = heatArr[node.id];
-        const alpha = (0.14 + h.n * 0.48).toFixed(2);
+        const alpha = (0.14 + h.n * 0.44).toFixed(2);
         const hColor = h.wr >= 0.52 ? 'var(--p1)' : 'var(--p2)';
         if (family === 'HexGrid') {
-          heatLayer.appendChild(svgEl('polygon', {
-            points: hexPoints(cx, cy, r * 0.88),
-            fill: hColor, 'fill-opacity': alpha, 'pointer-events': 'none'
-          }));
+          heatLayer.appendChild(svgEl('polygon', { points: hexPoints(cx, cy, r * 0.88), fill: hColor, 'fill-opacity': alpha, 'pointer-events': 'none' }));
         } else if (family === 'SquareVoidGrid') {
           const hh = r * 0.92;
-          heatLayer.appendChild(svgEl('rect', {
-            x: (cx - hh).toFixed(1), y: (cy - hh).toFixed(1),
-            width: (hh * 2).toFixed(1), height: (hh * 2).toFixed(1),
-            rx: '3', fill: hColor, 'fill-opacity': alpha, 'pointer-events': 'none'
-          }));
+          heatLayer.appendChild(svgEl('rect', { x: (cx - hh).toFixed(1), y: (cy - hh).toFixed(1), width: (hh * 2).toFixed(1), height: (hh * 2).toFixed(1), rx: '3', fill: hColor, 'fill-opacity': alpha, 'pointer-events': 'none' }));
         } else {
-          heatLayer.appendChild(svgEl('circle', {
-            cx: cx.toFixed(1), cy: cy.toFixed(1), r: (r * 0.88).toFixed(1),
-            fill: hColor, 'fill-opacity': alpha, 'pointer-events': 'none'
-          }));
+          heatLayer.appendChild(svgEl('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: (r * 0.88).toFixed(1), fill: hColor, 'fill-opacity': alpha, 'pointer-events': 'none' }));
         }
       }
 
-      // Legal move indicator dots/reticles
-      if (moveTarget) {
-        const indColor = moveTarget.kind === 'push' ? 'var(--p1)'
-          : moveTarget.kind === 'stack' ? 'var(--success)'
-          : 'var(--p2)';
+      // Clear Visual Move-Type Badges on Empty Destinations or Deployable Sockets
+      if (moveTarget && !state.cells[node.id]) {
+        const b = classifyMoveBadge(moveTarget);
         g.appendChild(svgEl('circle', {
-          cx: cx.toFixed(1), cy: cy.toFixed(1),
-          r: (r * 0.34).toFixed(1),
-          fill: indColor,
-          'fill-opacity': '0.92',
-          stroke: 'var(--surface-sunken)',
-          'stroke-width': '1',
-          'pointer-events': 'none'
+          cx: cx.toFixed(1), cy: cy.toFixed(1), r: (r * 0.42).toFixed(1),
+          fill: b.color, 'fill-opacity': b.lethal ? '0.95' : '0.82',
+          stroke: 'var(--surface-sunken)', 'stroke-width': '1', 'pointer-events': 'none'
         }));
-      } else if (canPlaceHere && !state.cells[node.id]) {
+        const symT = svgEl('text', {
+          x: cx.toFixed(1), y: (cy + 2.3).toFixed(1), 'text-anchor': 'middle',
+          fill: '#111214', 'font-size': (r * 0.56).toFixed(1),
+          'font-family': 'var(--font-mono)', 'font-weight': '900', 'pointer-events': 'none'
+        });
+        symT.textContent = b.sym;
+        g.appendChild(symT);
+      } else if (softTarget && !state.cells[node.id]) {
+        const b = classifyMoveBadge(softTarget);
         g.appendChild(svgEl('circle', {
-          cx: cx.toFixed(1), cy: cy.toFixed(1),
-          r: (r * 0.2).toFixed(1),
-          fill: state.current_color === 0 ? 'var(--p1)' : 'var(--p2)',
-          'fill-opacity': '0.42',
-          'pointer-events': 'none'
+          cx: cx.toFixed(1), cy: cy.toFixed(1), r: (r * 0.28).toFixed(1),
+          fill: b.color, 'fill-opacity': '0.5', 'pointer-events': 'none'
         }));
+      } else if (placeMv && !state.cells[node.id]) {
+        // Explicit '+' deploy socket marker (and lethal badge if placing immediately captures/wins!)
+        const b = classifyMoveBadge(placeMv);
+        const col = b.lethal ? b.color : (state.current_color === 0 ? 'var(--p1)' : 'var(--p2)');
+        const plusT = svgEl('text', {
+          x: cx.toFixed(1), y: (cy + 2.4).toFixed(1), 'text-anchor': 'middle',
+          fill: col, 'fill-opacity': b.lethal ? '0.95' : '0.74',
+          'font-size': (r * (b.lethal ? 0.68 : 0.62)).toFixed(1),
+          'font-family': 'var(--font-mono)', 'font-weight': '800', 'pointer-events': 'none'
+        });
+        plusT.textContent = b.lethal ? b.sym : '+';
+        g.appendChild(plusT);
       }
 
       // Subtle coordinate label
       const lbl = svgEl('text', {
         x: cx.toFixed(1),
         y: (cy + (family === 'TriangularNetwork' ? r * 1.48 : r * 0.72)).toFixed(1),
-        'text-anchor': 'middle',
-        fill: 'var(--text-dim)',
+        'text-anchor': 'middle', fill: 'var(--text-dim)',
         'font-size': family === 'TriangularNetwork' ? '4.8' : '5.1',
-        'font-family': 'var(--font-mono)',
-        'pointer-events': 'none'
+        'font-family': 'var(--font-mono)', 'pointer-events': 'none'
       });
       lbl.textContent = node.label;
       g.appendChild(lbl);
@@ -866,15 +1001,40 @@
       nodesLayer.appendChild(g);
     }
 
-    // C. Pieces (Dual Shape + Color + Stack Height Encoding)
+    // C. Last-Move Trail (So you NEVER lose track of what the AI just did!)
+    if (app.viewPly > 0 && app.moveHistory[app.viewPly - 1]) {
+      const last = app.moveHistory[app.viewPly - 1];
+      if (last.from >= 0 && last.to >= 0) {
+        const [x1, y1] = toSvgCoord(meta.nodes[last.from].x, meta.nodes[last.from].y);
+        const [x2, y2] = toSvgCoord(meta.nodes[last.to].x, meta.nodes[last.to].y);
+        trailLayer.appendChild(svgEl('circle', {
+          cx: x1.toFixed(1), cy: y1.toFixed(1), r: (r * 0.34).toFixed(1),
+          fill: 'none', stroke: 'var(--text-muted)', 'stroke-width': '1.2', 'stroke-opacity': '0.55',
+          'pointer-events': 'none'
+        }));
+        trailLayer.appendChild(svgEl('line', {
+          x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1),
+          stroke: 'var(--text-muted)', 'stroke-width': '1.8', 'stroke-opacity': '0.55',
+          'stroke-dasharray': '3 2', 'marker-end': 'url(#arr-trail)', 'pointer-events': 'none'
+        }));
+      } else if (last.to >= 0) {
+        const [cx, cy] = toSvgCoord(meta.nodes[last.to].x, meta.nodes[last.to].y);
+        trailLayer.appendChild(svgEl('circle', {
+          cx: cx.toFixed(1), cy: cy.toFixed(1), r: (r * 0.84).toFixed(1),
+          fill: 'none', stroke: 'var(--text)', 'stroke-width': '1.2', 'stroke-opacity': '0.35',
+          'pointer-events': 'none'
+        }));
+      }
+    }
+
+    // D. Pieces (Dual Shape + Color + Stack Height + Movable/Tactical Affordances)
     for (const node of meta.nodes) {
       const cell = state.cells[node.id];
       if (!cell) continue;
       const [cx, cy] = toSvgCoord(node.x, node.y);
       const pr = r * 0.64;
       const pg = svgEl('g', {
-        class: 'piece-group',
-        transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`,
+        class: 'piece-group', transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`,
         'pointer-events': 'none'
       });
 
@@ -882,99 +1042,175 @@
       const fill = isP1 ? 'var(--p1)' : 'var(--p2)';
       const stroke = isP1 ? 'var(--p1-deep)' : 'var(--p2-deep)';
       const isSel = app.selectedNode === node.id;
+      const isMyMovable = canAct && app.selectedNode === null && movablePieces.has(node.id);
+      const hasTactical = canAct && app.selectedNode === null && tacticalPieces.has(node.id);
 
-      // Selection aura
+      // Subtle selectable halo on friendly movable pieces (stronger on hover)
       if (isSel) {
         pg.appendChild(svgEl('circle', {
+          cx: '0', cy: '0', r: (pr * 1.28).toFixed(1),
+          fill: 'none', stroke: 'var(--text)', 'stroke-width': '1.8', 'stroke-dasharray': '3 2'
+        }));
+      } else if (isMyMovable && app.hoveredNode === node.id) {
+        pg.appendChild(svgEl('circle', {
           cx: '0', cy: '0', r: (pr * 1.24).toFixed(1),
-          fill: 'none', stroke: 'var(--text)', 'stroke-width': '1.6', 'stroke-dasharray': '3 2'
+          fill: 'none', stroke: fill, 'stroke-width': '1.6', 'stroke-opacity': '0.85'
+        }));
+      } else if (hasTactical) {
+        // Subtle glint ring indicating this piece has a Capture/KO/Overload available!
+        pg.appendChild(svgEl('circle', {
+          cx: '0', cy: '0', r: (pr * 1.2).toFixed(1),
+          fill: 'none', stroke: 'var(--danger)', 'stroke-width': '1.2', 'stroke-opacity': '0.65', 'stroke-dasharray': '2 2'
         }));
       }
 
-      // Render stacked bevel discs (height 1..3)
       const layers = Math.max(1, Math.min(3, cell.h));
       for (let ly = 0; ly < layers; ly++) {
         const yOff = -ly * 2.4;
         if (isP1) {
-          // Amber Solar Medallion (Circle)
-          pg.appendChild(svgEl('circle', {
-            cx: '0', cy: yOff.toFixed(1), r: pr.toFixed(1),
-            fill, stroke, 'stroke-width': '1.6'
-          }));
+          pg.appendChild(svgEl('circle', { cx: '0', cy: yOff.toFixed(1), r: pr.toFixed(1), fill, stroke, 'stroke-width': '1.6' }));
         } else {
-          // Teal Jade Crest (Octagon — distinct shape for WCAG 1.4.1!)
-          pg.appendChild(svgEl('polygon', {
-            points: octagonPoints(0, yOff, pr * 1.04),
-            fill, stroke, 'stroke-width': '1.6'
-          }));
+          pg.appendChild(svgEl('polygon', { points: octagonPoints(0, yOff, pr * 1.04), fill, stroke, 'stroke-width': '1.6' }));
         }
       }
 
       const topY = -(layers - 1) * 2.4;
-      // Inner emblem: Solar ring for Amber, Diamond crest for Teal
       if (cell.c) {
-        // Crowned Champion Star!
-        const star = svgEl('text', {
-          x: '0', y: (topY + 3.2).toFixed(1), 'text-anchor': 'middle',
-          fill: '#121316', 'font-size': (pr * 1.15).toFixed(1), 'font-weight': '700'
-        });
+        const star = svgEl('text', { x: '0', y: (topY + 3.2).toFixed(1), 'text-anchor': 'middle', fill: '#121316', 'font-size': (pr * 1.15).toFixed(1), 'font-weight': '700' });
         star.textContent = '★';
         pg.appendChild(star);
       } else if (layers > 1) {
-        // Explicit stack height number
-        const hTxt = svgEl('text', {
-          x: '0', y: (topY + 3.0).toFixed(1), 'text-anchor': 'middle',
-          fill: '#101215', 'font-size': (pr * 1.05).toFixed(1),
-          'font-family': 'var(--font-mono)', 'font-weight': '800'
-        });
+        const hTxt = svgEl('text', { x: '0', y: (topY + 3.0).toFixed(1), 'text-anchor': 'middle', fill: '#101215', 'font-size': (pr * 1.05).toFixed(1), 'font-family': 'var(--font-mono)', 'font-weight': '800' });
         hTxt.textContent = String(layers);
         pg.appendChild(hTxt);
       } else if (isP1) {
-        pg.appendChild(svgEl('circle', {
-          cx: '0', cy: topY.toFixed(1), r: (pr * 0.42).toFixed(1),
-          fill: 'none', stroke: '#1c1508', 'stroke-width': '1.3', 'stroke-opacity': '0.65'
-        }));
+        pg.appendChild(svgEl('circle', { cx: '0', cy: topY.toFixed(1), r: (pr * 0.42).toFixed(1), fill: 'none', stroke: '#1c1508', 'stroke-width': '1.3', 'stroke-opacity': '0.65' }));
       } else {
         const d = pr * 0.46;
-        pg.appendChild(svgEl('polygon', {
-          points: `0,${topY - d} ${d},${topY} 0,${topY + d} ${-d},${topY}`,
-          fill: 'none', stroke: '#072b27', 'stroke-width': '1.3', 'stroke-opacity': '0.75'
+        pg.appendChild(svgEl('polygon', { points: `0,${topY - d} ${d},${topY} 0,${topY + d} ${-d},${topY}`, fill: 'none', stroke: '#072b27', 'stroke-width': '1.3', 'stroke-opacity': '0.75' }));
+      }
+
+      // If this occupied cell is a legal Push or Stack target for the selected piece, draw crisp badge on top!
+      const occTarget = legalFromSelected.get(node.id);
+      if (occTarget) {
+        const b = classifyMoveBadge(occTarget);
+        pg.appendChild(svgEl('circle', {
+          cx: (pr * 0.72).toFixed(1), cy: (-pr * 0.72).toFixed(1), r: '5.5',
+          fill: b.color, stroke: 'var(--surface-sunken)', 'stroke-width': '1'
         }));
+        const bt = svgEl('text', {
+          x: (pr * 0.72).toFixed(1), y: (-pr * 0.72 + 2.1).toFixed(1), 'text-anchor': 'middle',
+          fill: '#111214', 'font-size': '6.5', 'font-family': 'var(--font-mono)', 'font-weight': '900'
+        });
+        bt.textContent = b.sym;
+        pg.appendChild(bt);
       }
 
       piecesLayer.appendChild(pg);
     }
 
-    // D. Grandmaster X-Ray Best-Move Vector & Top Visit Count Badges
+    // E. LIVE 0ms TACTICAL HOVER PREVIEW (OR COACH HINT OVERLAY!)
+    const activePreviewMv = app.hoveredMove || app.hintMove;
+    if (activePreviewMv && canAct) {
+      const mv = activePreviewMv;
+      const pv = mv.preview || { wins: false, events: [] };
+      const isHintOnly = !app.hoveredMove && Boolean(app.hintMove);
+
+      // 1. Primary move vector or placement ghost
+      if (mv.from >= 0 && mv.to >= 0) {
+        const [x1, y1] = toSvgCoord(meta.nodes[mv.from].x, meta.nodes[mv.from].y);
+        const [x2, y2] = toSvgCoord(meta.nodes[mv.to].x, meta.nodes[mv.to].y);
+        previewLayer.appendChild(svgEl('line', {
+          x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1),
+          stroke: 'var(--p1)', 'stroke-width': '2.6', 'stroke-dasharray': isHintOnly ? '5 3' : 'none',
+          'marker-end': 'url(#arr-gold)', 'pointer-events': 'none'
+        }));
+      } else if (mv.to >= 0) {
+        const [cx, cy] = toSvgCoord(meta.nodes[mv.to].x, meta.nodes[mv.to].y);
+        previewLayer.appendChild(svgEl('circle', {
+          cx: cx.toFixed(1), cy: cy.toFixed(1), r: (r * 0.76).toFixed(1),
+          fill: state.current_color === 0 ? 'var(--p1)' : 'var(--p2)', 'fill-opacity': '0.26',
+          stroke: 'var(--p1)', 'stroke-width': '2.2', 'stroke-dasharray': '4 2', 'pointer-events': 'none'
+        }));
+      }
+
+      // 2. Exact Rust-verified consequence previews (Pull, Push, Pitfall KO, Capture, Overload, Flip, Crown)
+      for (const ev of (pv.events || [])) {
+        if (ev.type === 'pulled') {
+          const [px1, py1] = toSvgCoord(meta.nodes[ev.from].x, meta.nodes[ev.from].y);
+          const [px2, py2] = toSvgCoord(meta.nodes[ev.to].x, meta.nodes[ev.to].y);
+          previewLayer.appendChild(svgEl('line', {
+            x1: px1.toFixed(1), y1: py1.toFixed(1), x2: px2.toFixed(1), y2: py2.toFixed(1),
+            stroke: 'var(--p2)', 'stroke-width': '2.4', 'stroke-dasharray': '3 2',
+            'marker-end': 'url(#arr-teal)', 'pointer-events': 'none'
+          }));
+          drawCalloutPill(previewLayer, (px1 + px2) / 2, (py1 + py2) / 2 - 7, 'PULL', 'var(--p2)');
+        } else if (ev.type === 'pushed') {
+          const [px1, py1] = toSvgCoord(meta.nodes[ev.from].x, meta.nodes[ev.from].y);
+          if (ev.pitfall) {
+            previewLayer.appendChild(svgEl('circle', {
+              cx: px1.toFixed(1), cy: py1.toFixed(1), r: (r * 0.85).toFixed(1),
+              fill: 'var(--danger)', 'fill-opacity': '0.28', stroke: 'var(--danger)', 'stroke-width': '2.2', 'pointer-events': 'none'
+            }));
+            drawCalloutPill(previewLayer, px1, py1 - r * 0.9, 'PITFALL KO!', 'var(--danger)');
+          } else if (ev.to >= 0) {
+            const [px2, py2] = toSvgCoord(meta.nodes[ev.to].x, meta.nodes[ev.to].y);
+            previewLayer.appendChild(svgEl('line', {
+              x1: px1.toFixed(1), y1: py1.toFixed(1), x2: px2.toFixed(1), y2: py2.toFixed(1),
+              stroke: 'var(--p1)', 'stroke-width': '2.2', 'marker-end': 'url(#arr-gold)', 'pointer-events': 'none'
+            }));
+            drawCalloutPill(previewLayer, px2, py2 - r * 0.85, 'PUSH', 'var(--p1)');
+          }
+        } else if (ev.type === 'captured' && ev.reason !== 'pitfall') {
+          const [cx, cy] = toSvgCoord(meta.nodes[ev.cell].x, meta.nodes[ev.cell].y);
+          previewLayer.appendChild(svgEl('circle', {
+            cx: cx.toFixed(1), cy: cy.toFixed(1), r: (r * 0.82).toFixed(1),
+            fill: 'var(--danger)', 'fill-opacity': '0.24', stroke: 'var(--danger)', 'stroke-width': '2.2', 'pointer-events': 'none'
+          }));
+          drawCalloutPill(previewLayer, cx, cy - r * 0.9, ev.reason === 'overload_ko' ? 'BLAST KO!' : 'CAPTURE', 'var(--danger)');
+        } else if (ev.type === 'cascade') {
+          const [cx, cy] = toSvgCoord(meta.nodes[ev.origin].x, meta.nodes[ev.origin].y);
+          previewLayer.appendChild(svgEl('circle', {
+            cx: cx.toFixed(1), cy: cy.toFixed(1), r: (r * 1.15).toFixed(1),
+            fill: 'none', stroke: 'var(--p1)', 'stroke-width': '2', 'stroke-dasharray': '4 2.5', 'pointer-events': 'none'
+          }));
+          drawCalloutPill(previewLayer, cx, cy - r * 1.05, ev.kind === 'overload' ? 'OVERLOAD!' : 'FLIP!', 'var(--p1)');
+        } else if (ev.type === 'promoted') {
+          const [cx, cy] = toSvgCoord(meta.nodes[ev.cell].x, meta.nodes[ev.cell].y);
+          drawCalloutPill(previewLayer, cx, cy - r * 0.9, 'CROWN ★', 'var(--success)');
+        }
+      }
+
+      if (pv.wins && mv.to >= 0) {
+        const [cx, cy] = toSvgCoord(meta.nodes[mv.to].x, meta.nodes[mv.to].y);
+        drawCalloutPill(previewLayer, cx, cy + r * 0.95, 'WINNING MOVE ★', 'var(--success)');
+      }
+    }
+
+    // F. Grandmaster X-Ray Overlay (ONLY when user enables X-Ray!)
     if (app.xrayEnabled && app.xrayData) {
-      if (app.xrayData.pv && app.xrayData.pv.length > 0) {
+      if (!app.hoveredMove && app.xrayData.pv && app.xrayData.pv.length > 0) {
         const best = app.xrayData.pv[0];
         if (best.from >= 0 && best.to >= 0) {
           const [x1, y1] = toSvgCoord(meta.nodes[best.from].x, meta.nodes[best.from].y);
           const [x2, y2] = toSvgCoord(meta.nodes[best.to].x, meta.nodes[best.to].y);
           overlayLayer.appendChild(svgEl('line', {
-            x1: x1.toFixed(1), y1: y1.toFixed(1),
-            x2: x2.toFixed(1), y2: y2.toFixed(1),
-            stroke: 'var(--p1)',
-            'stroke-width': '2.4',
-            'stroke-dasharray': '4 2.5',
-            'marker-end': 'url(#pv-arrow)',
-            'pointer-events': 'none'
+            x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1),
+            stroke: 'var(--p1)', 'stroke-width': '2.3', 'stroke-dasharray': '4 2.5',
+            'marker-end': 'url(#arr-gold)', 'pointer-events': 'none'
           }));
         } else if (best.to >= 0) {
           const [cx, cy] = toSvgCoord(meta.nodes[best.to].x, meta.nodes[best.to].y);
           overlayLayer.appendChild(svgEl('circle', {
             cx: cx.toFixed(1), cy: cy.toFixed(1), r: (r * 0.78).toFixed(1),
-            fill: 'none', stroke: 'var(--p1)', 'stroke-width': '2.2', 'stroke-dasharray': '4 2',
-            'pointer-events': 'none'
+            fill: 'none', stroke: 'var(--p1)', 'stroke-width': '2.2', 'stroke-dasharray': '4 2', 'pointer-events': 'none'
           }));
         }
       }
 
-      // Show numeric visit badges on top 5 visited target nodes
       if (heatArr) {
         const ranked = heatArr
-          .map((h, i) => ({ id: i, v: h.v, n: h.n }))
+          .map((h, i) => ({ id: i, v: h.v }))
           .filter((h) => h.v >= 8)
           .sort((a, b) => b.v - a.v)
           .slice(0, 5);
@@ -983,15 +1219,12 @@
           const bx = cx + r * 0.52;
           const by = cy - r * 0.52;
           overlayLayer.appendChild(svgEl('rect', {
-            x: (bx - 8).toFixed(1), y: (by - 4.8).toFixed(1),
-            width: '16', height: '9.5', rx: '3',
-            fill: 'var(--surface-sunken)', stroke: 'var(--p1)', 'stroke-width': '0.8',
-            'pointer-events': 'none'
+            x: (bx - 8).toFixed(1), y: (by - 4.8).toFixed(1), width: '16', height: '9.5', rx: '3',
+            fill: 'var(--surface-sunken)', stroke: 'var(--p1)', 'stroke-width': '0.8', 'pointer-events': 'none'
           }));
           const vt = svgEl('text', {
             x: bx.toFixed(1), y: (by + 2.3).toFixed(1), 'text-anchor': 'middle',
-            fill: 'var(--p1)', 'font-size': '5.4', 'font-family': 'var(--font-mono)', 'font-weight': '700',
-            'pointer-events': 'none'
+            fill: 'var(--p1)', 'font-size': '5.4', 'font-family': 'var(--font-mono)', 'font-weight': '700', 'pointer-events': 'none'
           });
           vt.textContent = String(item.v);
           overlayLayer.appendChild(vt);
@@ -1022,7 +1255,7 @@
   }
 
   // =========================================================================
-  // 7. HUD, QUICK RULES, X-RAY PANEL, AND HISTORY SCRUBBER RENDERING
+  // 8. HUD, NARRATOR, PLAY-BY-PLAY, LEGEND, X-RAY & SCRUBBER RENDERING
   // =========================================================================
   function renderQuickRules(info) {
     const icons = {
@@ -1038,12 +1271,82 @@
     $('quick-rules-container').innerHTML = info.quickRules.map((r) => `
       <div class="rule-step">
         <div class="rule-step-icon" aria-hidden="true">${icons[r.icon] || ''}</div>
-        <div>
-          <h3>${r.title}</h3>
-          <p>${r.desc}</p>
-        </div>
+        <div><h3>${r.title}</h3><p>${r.desc}</p></div>
       </div>
     `).join('');
+  }
+
+  function renderLegend(info) {
+    $('board-legend').innerHTML = info.legend.map((item) => `
+      <span class="legend-item">
+        <span class="legend-dot" style="background:${item.bg};color:${item.fg}">${item.sym}</span>
+        <span>${item.label}</span>
+      </span>
+    `).join('');
+  }
+
+  function renderNarrator() {
+    const box = $('narrator-box');
+    const badge = $('narrator-badge');
+    const text = $('narrator-text');
+    box.classList.remove('preview-active', 'preview-lethal');
+
+    if (!app.state) return;
+
+    // 1. Live Hover Preview takes top priority!
+    if (app.hoveredMove && app.state.outcome === 'ongoing' && isHumanTurn()) {
+      const mv = app.hoveredMove;
+      const b = classifyMoveBadge(mv);
+      box.classList.add(b.lethal ? 'preview-lethal' : 'preview-active');
+      badge.textContent = mv.preview?.wins ? 'WINNING MOVE' : (b.lethal ? 'TACTICAL HIT' : 'PREVIEW');
+      text.innerHTML = describeMovePlain(mv, '', mv.preview?.events, mv.preview?.wins, true);
+      return;
+    }
+
+    // 2. Hovering an unselected friendly piece
+    if (app.selectedNode === null && app.hoveredNode !== null && app.state.outcome === 'ongoing' && isHumanTurn()) {
+      const c = app.state.cells[app.hoveredNode];
+      if (c && c.o === app.state.current_color) {
+        const fromCnt = app.state.legal_moves.filter((m) => m.from === app.hoveredNode).length;
+        const canStack = app.state.legal_moves.some((m) => m.kind === 'stack_place' && m.to === app.hoveredNode);
+        badge.textContent = nodeLbl(app.hoveredNode);
+        text.innerHTML = `Click to select <strong>${nodeLbl(app.hoveredNode)}</strong> (${fromCnt} move${fromCnt === 1 ? '' : 's'}${canStack ? ' + Stack +1 available' : ''}).`;
+        return;
+      }
+    }
+
+    // 3. Game over
+    if (app.state.outcome !== 'ongoing') {
+      badge.textContent = 'FINISHED';
+      const last = app.moveHistory[app.viewPly - 1];
+      text.innerHTML = last ? last.narrative : 'Match complete. Press <strong>New Match</strong> or scrub Move History.';
+      return;
+    }
+
+    // 4. Piece currently selected
+    if (app.selectedNode !== null) {
+      const lbl = nodeLbl(app.selectedNode);
+      const sp = app.state.legal_moves.find((m) => m.kind === 'stack_place' && m.to === app.selectedNode);
+      badge.textContent = `SELECTED ${lbl}`;
+      text.innerHTML = sp
+        ? `Hover any glowing target to preview a slide/push/merge — or click <strong>▲ Stack +1 Here</strong> to reinforce ${lbl}.`
+        : `Hover any glowing target to preview what happens, then click to move <strong>${lbl}</strong>.`;
+      return;
+    }
+
+    // 5. Default contextual guidance (including what AI just did!)
+    const last = app.viewPly > 0 ? app.moveHistory[app.viewPly - 1] : null;
+    if (last && isHumanTurn()) {
+      badge.textContent = 'YOUR TURN';
+      text.innerHTML = `${last.narrative}. Now click a <strong>+</strong> socket or one of your pieces.`;
+    } else if (isHumanTurn()) {
+      const cName = app.state.current_color === 0 ? 'Amber' : 'Teal';
+      badge.textContent = 'YOUR TURN';
+      text.innerHTML = `Hover any <strong>+</strong> socket to deploy (${app.state.reserves[app.state.current_color]} left), click your <strong>${cName} piece</strong> to move, or press <strong>Coach Hint</strong>.`;
+    } else {
+      badge.textContent = 'AI TURN';
+      text.innerHTML = 'Opponent is calculating its move…';
+    }
   }
 
   function renderStatusBar() {
@@ -1053,7 +1356,6 @@
     const txt = $('turn-text');
     const seatNames = ['P1', 'P2'];
     const colorNames = ['Amber', 'Teal'];
-
     const activeColor = s.current_color;
     const activeSeat = s.active_seat;
 
@@ -1061,7 +1363,8 @@
       tok.innerHTML = activeColor === 0
         ? '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="var(--p1)" stroke="var(--p1-deep)" stroke-width="1.5"/></svg>'
         : '<svg width="16" height="16" viewBox="0 0 16 16"><polygon points="5.5,1.5 10.5,1.5 14.5,5.5 14.5,10.5 10.5,14.5 5.5,14.5 1.5,10.5 1.5,5.5" fill="var(--p2)" stroke="var(--p2-deep)" stroke-width="1.5"/></svg>';
-      txt.textContent = `${colorNames[activeColor]} (${seatNames[activeSeat]}) to move${s.swapped ? ' · Swapped' : ''}`;
+      const who = (app.mode === 'hvai' && activeSeat === app.humanSeat) ? 'Your Turn' : `${colorNames[activeColor]} (${seatNames[activeSeat]})`;
+      txt.textContent = `${who} · ${colorNames[activeColor]}${s.swapped ? ' (Swapped)' : ''}`;
     } else if (s.outcome === 'draw') {
       tok.innerHTML = '';
       txt.textContent = `Draw at Ply ${s.ply}`;
@@ -1074,7 +1377,6 @@
       txt.textContent = `${colorNames[winColor]} (${seatNames[winSeat]}) Wins in ${s.ply} plies!`;
     }
 
-    // Score pills adapted to the active game's win condition
     const pills = $('score-pills');
     if (g.win_family === 'ResourceThreshold') {
       pills.innerHTML = `
@@ -1089,54 +1391,43 @@
       `;
     }
 
-    // Pie Rule Banner (Ply 1 when swap move is legal and human can choose)
     const swapMove = s.legal_moves.find((m) => m.kind === 'swap');
-    const showPie = Boolean(swapMove && s.outcome === 'ongoing' && isHumanTurn());
-    $('pie-banner').hidden = !showPie;
-
-    // Event ticker badges
-    const evWrap = $('event-badges');
-    if (s.events && s.events.length > 0) {
-      evWrap.innerHTML = s.events.map((ev) => {
-        if (ev.type === 'swapped') return '<span class="fx-tag cascade">Pie Rule Swapped!</span>';
-        if (ev.type === 'pushed') return `<span class="fx-tag ${ev.pitfall ? 'capture' : 'cascade'}">${ev.pitfall ? 'Pitfall KO!' : 'Shoved'}</span>`;
-        if (ev.type === 'pulled') return '<span class="fx-tag pull">Magnetic Pull!</span>';
-        if (ev.type === 'captured') return `<span class="fx-tag capture">Captured (${ev.reason})</span>`;
-        if (ev.type === 'cascade') return `<span class="fx-tag cascade">Cascade (${ev.kind})!</span>`;
-        if (ev.type === 'promoted') return '<span class="fx-tag">Crowned ★</span>';
-        if (ev.type === 'scored') return `<span class="fx-tag">+${ev.delta} Inf</span>`;
-        return '';
-      }).join('');
-    } else {
-      evWrap.innerHTML = '';
-    }
+    $('pie-banner').hidden = !Boolean(swapMove && s.outcome === 'ongoing' && isHumanTurn());
+    $('coach-banner').hidden = !Boolean(app.hintMove && s.outcome === 'ongoing');
 
     updateActionButtons();
   }
 
   function updateActionButtons() {
+    $('btn-undo').disabled = app.viewPly === 0 || app.busy;
+    $('btn-hint').disabled = !app.state || app.state.outcome !== 'ongoing' || app.busy || !isHumanTurn();
+
     const stackBtn = $('btn-stack-selected');
+    const deselBtn = $('btn-deselect');
     if (app.selectedNode !== null && app.state && app.state.outcome === 'ongoing' && isHumanTurn()) {
+      deselBtn.hidden = false;
       const sp = app.state.legal_moves.find((m) => m.kind === 'stack_place' && m.to === app.selectedNode);
       stackBtn.hidden = !sp;
-      $('hint-text').textContent = sp
-        ? 'Click a highlighted destination to move/push, or click the selected piece again (or Stack +1) to reinforce.'
-        : 'Click any highlighted destination tile to slide, push, or merge stack.';
+      if (sp) {
+        const triggersBlast = (sp.preview?.events || []).some((e) => e.type === 'cascade');
+        stackBtn.textContent = triggersBlast
+          ? `✦ Stack +1 → Overload Blast!`
+          : `▲ Stack +1 on ${nodeLbl(app.selectedNode)}`;
+      }
     } else {
       stackBtn.hidden = true;
-      $('hint-text').textContent = app.state && app.state.outcome !== 'ongoing'
-        ? 'Match complete. Use Move History scrubber to review any turn, or press New Match.'
-        : 'Click a glowing empty socket to deploy from reserve, or click a friendly piece to move/push.';
+      deselBtn.hidden = true;
     }
   }
 
   function renderXrayPanel() {
-    const body = $('xray-body');
     const btn = $('btn-xray-toggle');
     btn.setAttribute('aria-pressed', String(app.xrayEnabled));
     btn.classList.toggle('active-toggle', app.xrayEnabled);
     btn.textContent = app.xrayEnabled ? 'X-Ray: ON' : 'X-Ray: OFF';
-    body.hidden = !app.xrayEnabled;
+
+    $('xray-off-card').hidden = app.xrayEnabled;
+    $('xray-body').hidden = !app.xrayEnabled;
     if (!app.xrayEnabled) return;
 
     const d = app.xrayData;
@@ -1146,7 +1437,6 @@
       return;
     }
 
-    // Seat 0 win prob -> map to Amber (Color 0) win prob accounting for swap
     const p1Pct = Math.round(d.seat0_win_prob * 1000) / 10;
     const p2Pct = Math.round((100 - p1Pct) * 10) / 10;
     $('winbar-p1-label').textContent = `P1 ${p1Pct.toFixed(1)}%`;
@@ -1155,7 +1445,6 @@
     $('winbar-p1-fill').style.width = `${Math.max(2, Math.min(98, p1Pct))}%`;
     $('winbar-meter').setAttribute('aria-valuenow', String(Math.round(p1Pct)));
 
-    // Principal Variation chips
     if (d.pv && d.pv.length > 0) {
       $('pv-list').innerHTML = d.pv.map((m, idx) => {
         const lbl = m.kind === 'swap' ? 'SWAP'
@@ -1166,7 +1455,6 @@
       $('pv-list').innerHTML = '<span class="pv-chip">Terminal position</span>';
     }
 
-    // Top 5 candidate moves
     const top5 = (d.move_stats || []).slice(0, 5);
     $('top-moves-list').innerHTML = top5.map((st) => {
       const lbl = formatMoveLabel(st);
@@ -1181,7 +1469,7 @@
     }).join('');
   }
 
-  function renderHistoryScrubber() {
+  function renderPlayByPlayAndScrubber() {
     const total = app.moveHistory.length;
     $('ply-counter').textContent = `Ply ${app.viewPly} / ${total}`;
     const slider = $('history-slider');
@@ -1193,9 +1481,21 @@
     $('btn-hist-next').disabled = app.viewPly >= total;
     $('btn-hist-end').disabled = app.viewPly >= total;
 
+    // Plain-English Play-by-Play Feed (latest 4 moves up to viewPly, newest first!)
+    const feed = $('playbyplay-feed');
+    const slice = app.moveHistory.slice(0, app.viewPly);
+    if (slice.length === 0) {
+      feed.innerHTML = '<div class="pbp-item">Match ready. Hover any tile to preview moves, or click <strong>Coach Hint</strong> for an opening suggestion.</div>';
+    } else {
+      feed.innerHTML = slice.slice(-4).reverse().map((h, idx) => {
+        const plyNo = slice.length - idx;
+        return `<div class="pbp-item ${idx === 0 ? 'latest' : ''}"><span class="mono" style="color:var(--text-dim)">#${plyNo}</span> ${h.narrative}</div>`;
+      }).join('');
+    }
+
     const list = $('history-list');
     if (total === 0) {
-      list.innerHTML = '<span style="font-size:0.75rem;color:var(--text-dim)">No moves played yet.</span>';
+      list.innerHTML = '<span style="font-size:0.75rem;color:var(--text-dim)">No moves yet.</span>';
       return;
     }
     list.innerHTML = app.moveHistory.map((h, i) => {
@@ -1219,7 +1519,7 @@
     $('human-side-group').hidden = app.mode !== 'hvai';
     $('ai-p1-group').hidden = app.mode !== 'aivai';
     $('ai-p2-group').hidden = app.mode === 'hvh';
-    $('label-ai-p2').textContent = app.mode === 'aivai' ? 'Teal (P2) Bot Tier' : 'Opponent Bot Tier';
+    $('label-ai-p2').textContent = app.mode === 'aivai' ? 'Teal (P2) Bot' : 'Opponent Difficulty';
 
     const specBtn = $('btn-spectate-toggle');
     specBtn.hidden = app.mode !== 'aivai';
@@ -1230,19 +1530,19 @@
   function renderAll() {
     renderStatusBar();
     renderBoard();
+    renderNarrator();
     renderXrayPanel();
-    renderHistoryScrubber();
+    renderPlayByPlayAndScrubber();
     updateModeControls();
   }
 
   // =========================================================================
-  // 8. EVOLUTION LAB OBSERVATORY TAB (54 GENOMES, 10,312 GAMES)
+  // 9. EVOLUTION LAB OBSERVATORY TAB (54 GENOMES, 10,312 GAMES)
   // =========================================================================
   function renderLabObservatory() {
     const data = window.__EVOLUTION_DATA__;
     if (!data) return;
 
-    // 1. Hero KPIs
     $('lab-kpis').innerHTML = `
       <div class="stat-card">
         <div class="stat-label">Evolutionary Span</div>
@@ -1266,7 +1566,6 @@
       </div>
     `;
 
-    // 2. Evolutionary Lineage & Fitness Scatter Chart (SVG)
     const cands = data.candidates;
     const champIds = new Set(data.top3_champions.map((c) => c.genome.id));
     const W = 680, H = 270, padL = 52, padR = 24, padT = 22, padB = 34;
@@ -1285,7 +1584,6 @@
     });
 
     let svgParts = [`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Evolutionary score progression chart">`];
-    // Gridlines
     for (const s of [-100, 0, 50, 100, 150]) {
       const yy = yOf(s).toFixed(1);
       svgParts.push(`<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="var(--border)" stroke-width="1" stroke-dasharray="${s === 100 ? '4 3' : '2 4'}"/>`);
@@ -1295,12 +1593,10 @@
       const xx = xOf(g, 0).toFixed(1);
       svgParts.push(`<text x="${xx}" y="${H - 10}" text-anchor="middle" fill="var(--text-muted)" font-size="10.5" font-family="var(--font-mono)">G${g}</text>`);
     }
-    // Survival zone shading
     const yPass = yOf(130).toFixed(1);
     svgParts.push(`<rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${Number(yPass) - padT}" fill="var(--success)" fill-opacity="0.06"/>`);
     svgParts.push(`<text x="${W - padR - 4}" y="${padT + 12}" text-anchor="end" fill="var(--success)" font-size="10" font-family="var(--font-mono)">7-GATE SURVIVAL ZONE</text>`);
 
-    // Lineage edges for champion ancestors
     for (const c of cands) {
       const dst = posMap.get(c.genome.id);
       const isChamp = champIds.has(c.genome.id);
@@ -1311,7 +1607,6 @@
       }
     }
 
-    // Plot dots
     const titleById = { 'G2-03-TRI': 'TRUSSLINE', 'G8-02-SQ6-CHASM-5': 'CHASMWELL', 'G3-01-HEX': 'HEXCRATER' };
     for (const c of cands) {
       const p = posMap.get(c.genome.id);
@@ -1332,7 +1627,6 @@
     svgParts.push('</svg>');
     $('lineage-chart').innerHTML = svgParts.join('');
 
-    // 3. Failure Mode Histogram
     const histEntries = Object.entries(data.failure_histogram).sort((a, b) => b[1] - a[1]).slice(0, 9);
     const maxF = Math.max(1, ...histEntries.map((e) => e[1]));
     $('failure-chart').innerHTML = histEntries.map(([name, cnt]) => {
@@ -1351,7 +1645,6 @@
       `;
     }).join('');
 
-    // 4. Champions Proof Table
     const cRows = data.top3_champions.map((ch, i) => {
       const g = ch.genome, m = ch.metrics;
       return `
@@ -1380,7 +1673,6 @@
       <tbody>${cRows}</tbody>
     `;
 
-    // 5. Filterable 54-Genome Ledger
     const filters = [
       { id: 'all', label: `All (${cands.length})` },
       { id: 'pass', label: `Passed All 7 (${cands.filter((c) => c.metrics.passed_all_gates).length})` },
@@ -1394,11 +1686,7 @@
         `<button type="button" class="icon-btn ${app.labFilter === f.id ? 'active-toggle' : ''}" data-filter="${f.id}">${f.label}</button>`
       ).join('');
       $('lab-filters').querySelectorAll('button').forEach((b) => {
-        b.addEventListener('click', () => {
-          app.labFilter = b.dataset.filter;
-          renderFilters();
-          renderLedgerTable();
-        });
+        b.addEventListener('click', () => { app.labFilter = b.dataset.filter; renderFilters(); renderLedgerTable(); });
       });
     };
 
@@ -1415,11 +1703,9 @@
       $('ledger-count-label').textContent = `${filtered.length} shown`;
       const rows = filtered.map((c) => {
         const g = c.genome, m = c.metrics;
-        const badge = m.passed_all_gates
-          ? '<span class="badge pass">PASS</span>'
-          : m.stage_reached === 0
-            ? '<span class="badge clone">CLONE BLOCKED</span>'
-            : `<span class="badge fail">${m.failure_modes.join(' · ')}</span>`;
+        const badge = m.passed_all_gates ? '<span class="badge pass">PASS</span>'
+          : m.stage_reached === 0 ? '<span class="badge clone">CLONE BLOCKED</span>'
+          : `<span class="badge fail">${m.failure_modes.join(' · ')}</span>`;
         const fmt = (v, minSt) => m.stage_reached >= minSt ? `${(v * 100).toFixed(1)}%` : '—';
         return `
           <tr>
@@ -1452,10 +1738,14 @@
   }
 
   // =========================================================================
-  // 9. EVENT WIRING & ACCESSIBILITY (TABS, DIALOG, THEME)
+  // 10. EVENT WIRING
   // =========================================================================
+  function toggleXray(val) {
+    app.xrayEnabled = typeof val === 'boolean' ? val : !app.xrayEnabled;
+    refreshXrayIfEnabled();
+  }
+
   function wireUi() {
-    // Accessible Tabs with Arrow-key navigation
     const tabs = [$('tab-arena'), $('tab-lab')];
     const panels = [$('panel-arena'), $('panel-lab')];
     function selectTab(idx) {
@@ -1476,12 +1766,10 @@
       });
     });
 
-    // Game switcher
     document.querySelectorAll('.game-card-btn').forEach((btn) => {
       btn.addEventListener('click', () => loadGame(Number(btn.dataset.game)));
     });
 
-    // Mode & Side controls
     document.querySelectorAll('[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         stopSpectator();
@@ -1502,21 +1790,35 @@
     $('select-ai-p2').addEventListener('change', (e) => { app.aiTierP2 = Number(e.target.value); });
 
     $('btn-new-game').addEventListener('click', () => loadGame(app.gameIdx));
+    $('btn-undo').addEventListener('click', () => undoTurn());
+    $('btn-hint').addEventListener('click', () => requestCoachHint());
+    $('btn-play-hint').addEventListener('click', () => { if (app.hintMove) executeMove(app.hintMove); });
+    $('btn-dismiss-hint').addEventListener('click', () => { app.hintMove = null; renderAll(); });
 
-    $('btn-spectate-toggle').addEventListener('click', () => {
-      if (app.spectateRunning) {
-        stopSpectator();
-      } else {
-        app.spectateRunning = true;
-        updateModeControls();
-        maybeTriggerAiTurn();
-      }
+    $('btn-deselect').addEventListener('click', () => {
+      app.selectedNode = null;
+      app.hoveredMove = null;
+      renderAll();
     });
 
-    $('btn-stack-selected').addEventListener('click', () => {
+    const stackBtn = $('btn-stack-selected');
+    stackBtn.addEventListener('click', () => {
       if (app.selectedNode === null || !app.state) return;
       const sp = app.state.legal_moves.find((m) => m.kind === 'stack_place' && m.to === app.selectedNode);
       if (sp) executeMove(sp);
+    });
+    stackBtn.addEventListener('mouseenter', () => {
+      if (app.selectedNode === null || !app.state) return;
+      const sp = app.state.legal_moves.find((m) => m.kind === 'stack_place' && m.to === app.selectedNode);
+      if (sp) { app.hoveredMove = sp; renderBoard(); renderNarrator(); }
+    });
+    stackBtn.addEventListener('mouseleave', () => {
+      app.hoveredMove = null; renderBoard(); renderNarrator();
+    });
+
+    $('btn-spectate-toggle').addEventListener('click', () => {
+      if (app.spectateRunning) stopSpectator();
+      else { app.spectateRunning = true; updateModeControls(); maybeTriggerAiTurn(); }
     });
 
     $('btn-pie-swap').addEventListener('click', () => {
@@ -1525,11 +1827,10 @@
       if (sw) executeMove(sw);
     });
 
-    // Grandmaster X-Ray toggle
-    $('btn-xray-toggle').addEventListener('click', () => {
-      app.xrayEnabled = !app.xrayEnabled;
-      refreshXrayIfEnabled();
-    });
+    // X-Ray toggle buttons (toolbar + right panel)
+    $('btn-xray-toggle').addEventListener('click', () => toggleXray());
+    $('btn-xray-enable').addEventListener('click', () => toggleXray(true));
+    $('btn-xray-disable').addEventListener('click', () => toggleXray(false));
 
     // History scrubber
     $('btn-hist-start').addEventListener('click', () => scrubToPly(0));
@@ -1571,16 +1872,17 @@
     });
   }
 
-  // Expose tiny read-only inspection hook for automated headless Chrome verification
   window.__RULE_FORGING__ = {
     getState: () => ({
       gameIdx: app.gameIdx,
       genomeId: app.meta?.genome?.id,
       ply: app.state?.ply,
       legalMoves: app.state?.legal_moves?.length || 0,
+      hasPreviews: Boolean(app.state?.legal_moves?.[0]?.preview),
       xrayEnabled: app.xrayEnabled,
       xraySims: app.xrayData?.total_sims || 0,
-      winProbP1: app.xrayData?.seat0_win_prob,
+      hintActive: Boolean(app.hintMove),
+      selectedNode: app.selectedNode,
       engineMode: engine.modeLabel,
     }),
   };
